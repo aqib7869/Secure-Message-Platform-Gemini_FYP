@@ -1,0 +1,395 @@
+<!-- app/templates/admin/users.html -->
+{% extends "base.html" %}
+
+{% block title %}User Management - Admin - Secure Messenger{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar">
+            <div class="d-flex flex-column flex-shrink-0 p-3">
+                <ul class="nav nav-pills flex-column mb-auto">
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.dashboard') }}" class="nav-link">
+                            <i class="fas fa-crown me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.users') }}" class="nav-link active">
+                            <i class="fas fa-users me-2"></i> Users
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.messages') }}" class="nav-link">
+                            <i class="fas fa-envelope me-2"></i> Messages
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.communities') }}" class="nav-link">
+                            <i class="fas fa-globe me-2"></i> Communities
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 main-content">
+            <!-- Error Display -->
+            {% include 'components/admin_error_display.html' %}
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0"><i class="fas fa-users me-2"></i>User Management</h1>
+                <div class="d-flex gap-2">
+                    <div class="input-group input-group-sm" style="width: 250px;">
+                        <form method="GET" class="d-flex w-100">
+                            <input type="text" name="search" class="form-control" 
+                                   placeholder="Search users..." value="{{ search }}">
+                            <button class="btn btn-outline-secondary" type="submit">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Table -->
+            <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Users ({{ users.total }})</h5>
+                    <small class="text-muted">Page {{ users.page }} of {{ users.pages }}</small>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>User</th>
+                                    <th>Email</th>
+                                    <th>Status</th>
+                                    <th>Role</th>
+                                    <th>Joined</th>
+                                    <th>Last Login</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in users.items %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if user.profile_picture and user.profile_picture != 'default_avatar.png' %}
+                                            <img src="{{ url_for('main.uploaded_file', filename='avatars/' + user.profile_picture) }}" 
+                                                 alt="{{ user.username }}" class="avatar avatar-sm me-3">
+                                            {% else %}
+                                            <img src="{{ url_for('static', filename='images/avatars/default_avatar.png') }}" 
+                                                 alt="{{ user.username }}" class="avatar avatar-sm me-3">
+                                            {% endif %}
+                                            <div>
+                                                <h6 class="mb-0">{{ user.first_name }} {{ user.last_name }}</h6>
+                                                <small class="text-muted">@{{ user.username }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ user.email }}</td>
+                                    <td>
+                                        {% if user.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if user.is_admin %}
+                                        <span class="badge bg-warning">Admin</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">User</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">
+                                            {{ user.created_at.strftime('%Y-%m-%d') }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">
+                                            {% if user.last_login %}
+                                            {{ user.last_login.strftime('%Y-%m-%d') }}
+                                            {% else %}
+                                            Never
+                                            {% endif %}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" 
+                                                    type="button" data-bs-toggle="dropdown">
+                                                <i class="fas fa-cog"></i>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li>
+                                                    <a class="dropdown-item" href="#">
+                                                        <i class="fas fa-eye me-2"></i> View Profile
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <form method="POST" 
+                                                          action="{{ url_for('admin.toggle_user', user_id=user.id) }}">
+                                                        <button type="submit" class="dropdown-item">
+                                                            <i class="fas fa-power-off me-2"></i>
+                                                            {{ 'Deactivate' if user.is_active else 'Activate' }}
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                                {% if not user.is_admin %}
+                                                <li>
+                                                    <form method="POST" 
+                                                          action="{{ url_for('admin.make_admin', user_id=user.id) }}"
+                                                          onsubmit="return confirm('Make this user an admin?');">
+                                                        <button type="submit" class="dropdown-item">
+                                                            <i class="fas fa-crown me-2"></i> Make Admin
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                                {% endif %}
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li>
+                                                    <form method="POST" 
+                                                          action="{{ url_for('admin.delete_user', user_id=user.id) }}"
+                                                          onsubmit="return confirm('Permanently delete this user? This cannot be undone.');">
+                                                        <button type="submit" class="dropdown-item text-danger">
+                                                            <i class="fas fa-trash me-2"></i> Delete
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Pagination -->
+                {% if users.pages > 1 %}
+                <div class="card-footer">
+                    <nav aria-label="User pagination">
+                        <ul class="pagination justify-content-center mb-0">
+                            {% if users.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('admin.users', page=users.prev_num, search=search) }}">
+                                    Previous
+                                </a>
+                            </li>
+                            {% endif %}
+                            
+                            {% for page_num in users.iter_pages() %}
+                                {% if page_num %}
+                                    <li class="page-item {% if page_num == users.page %}active{% endif %}">
+                                        <a class="page-link" href="{{ url_for('admin.users', page=page_num, search=search) }}">
+                                            {{ page_num }}
+                                        </a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if users.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('admin.users', page=users.next_num, search=search) }}">
+                                    Next
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- User Statistics -->
+            <div class="row mt-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body text-center">
+                            <h3 class="mb-0">{{ users.total }}</h3>
+                            <p class="mb-0">Total Users</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body text-center">
+                            <h3 class="mb-0">{{ users.items|selectattr('is_active')|list|length }}</h3>
+                            <p class="mb-0">Active Users</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body text-center">
+                            <h3 class="mb-0">{{ users.items|selectattr('is_admin')|list|length }}</h3>
+                            <p class="mb-0">Admins</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body text-center">
+                            <h3 class="mb-0">{{ users.items|rejectattr('is_active')|list|length }}</h3>
+                            <p class="mb-0">Inactive</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.table th {
+    border-top: none;
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background-color: var(--secondary-color) !important;
+    color: white !important;
+}
+
+.table td {
+    background: var(--surface-color) !important;
+    color: var(--text-color) !important;
+    vertical-align: middle;
+}
+
+.table td h6 {
+    color: var(--text-color) !important;
+    margin-bottom: 0;
+}
+
+.table td small {
+    color: var(--text-muted) !important;
+}
+
+.avatar {
+    object-fit: cover;
+    border: 2px solid var(--border-color);
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    color: white !important;
+}
+
+.dropdown-toggle {
+    background: var(--surface-color) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+.dropdown-toggle:hover {
+    background: var(--primary-color) !important;
+    color: white !important;
+    border-color: var(--primary-color) !important;
+}
+
+.dropdown-menu {
+    background: var(--surface-color) !important;
+    border: 1px solid var(--border-color) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.dropdown-item {
+    color: var(--text-color) !important;
+    padding: 8px 16px;
+}
+
+.dropdown-item:hover {
+    background: var(--bg-color) !important;
+    color: var(--text-color) !important;
+}
+
+.dropdown-item.text-danger {
+    color: var(--danger-color) !important;
+}
+
+.dropdown-item.text-danger:hover {
+    background: var(--danger-color) !important;
+    color: white !important;
+}
+
+.dropdown-item i {
+    color: inherit !important;
+}
+
+/* Ensure form buttons in dropdowns are visible */
+.dropdown-menu form button {
+    background: transparent !important;
+    border: none !important;
+    color: var(--text-color) !important;
+    text-align: left !important;
+    width: 100% !important;
+    padding: 8px 16px !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+.dropdown-menu form button:hover {
+    background: var(--bg-color) !important;
+    color: var(--text-color) !important;
+}
+
+.dropdown-menu form button.text-danger:hover {
+    background: var(--danger-color) !important;
+    color: white !important;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Search functionality
+    const searchInput = document.querySelector('input[name="search"]');
+    if (searchInput) {
+        let searchTimeout;
+        
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                this.form.submit();
+            }, 500);
+        });
+    }
+    
+    // Confirmation for destructive actions
+    const deleteForms = document.querySelectorAll('form[action*="/delete"]');
+    deleteForms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            if (!confirm('This action cannot be undone. Are you sure?')) {
+                e.preventDefault();
+            }
+        });
+    });
+    
+    // Toggle user status confirmation
+    const toggleForms = document.querySelectorAll('form[action*="/toggle"]');
+    toggleForms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            const button = this.querySelector('button[type="submit"]');
+            const action = button.textContent.trim().toLowerCase();
+            
+            if (!confirm(`Are you sure you want to ${action} this user?`)) {
+                e.preventDefault();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

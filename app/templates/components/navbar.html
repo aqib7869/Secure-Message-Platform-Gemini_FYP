@@ -1,0 +1,206 @@
+<!-- app/templates/components/navbar.html -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{{ url_for('main.index') }}">
+            <i class="fas fa-shield-alt me-2"></i>
+            Secure Messenger
+        </a>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarMain">
+            {% if current_user.is_authenticated %}
+            <!-- Authenticated User Menu -->
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('main.inbox') }}">
+                        <i class="fas fa-inbox me-1"></i> Inbox
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('main.compose') }}">
+                        <i class="fas fa-edit me-1"></i> Compose
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('groups.groups') }}">
+                        <i class="fas fa-users me-1"></i> Groups
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('communities.communities') }}">
+                        <i class="fas fa-globe me-1"></i> Communities
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('ai_tool.ai_write') }}">
+                        <i class="fas fa-robot me-1"></i> AI Writer
+                    </a>
+                </li>
+            </ul>
+            
+            <ul class="navbar-nav ms-auto">
+                <!-- Search -->
+                <li class="nav-item me-2">
+                    <form class="d-flex" action="{{ url_for('main.search') }}" method="get">
+                        <div class="input-group input-group-sm">
+                            <input type="text" name="q" class="form-control" placeholder="Search..." 
+                                   value="{{ request.args.get('q', '') }}">
+                            <button class="btn btn-outline-light" type="submit">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </form>
+                </li>
+                
+                <!-- Notifications -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link position-relative" href="#" role="button" data-bs-toggle="dropdown" id="notificationBell">
+                        <i class="fas fa-bell"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationCount" style="display: none;"></span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" id="notificationDropdown">
+                        <li><h6 class="dropdown-header">Notifications</h6></li>
+                        <li id="noNotifications" class="dropdown-item text-muted text-center">No new notifications</li>
+                    </ul>
+                </li>
+                
+                <!-- User Menu -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        {% if current_user.profile_picture and current_user.profile_picture != 'default_avatar.png' %}
+                        <img src="{{ url_for('main.uploaded_file', filename='avatars/' + current_user.profile_picture) }}" 
+                             alt="{{ current_user.username }}" class="avatar avatar-sm me-1">
+                        {% else %}
+                        <img src="{{ url_for('static', filename='images/avatars/default_avatar.png') }}" 
+                             alt="{{ current_user.username }}" class="avatar avatar-sm me-1">
+                        {% endif %}
+                        {{ current_user.username }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a class="dropdown-item" href="{{ url_for('profile.profile') }}">
+                                <i class="fas fa-user me-2"></i> Profile
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{{ url_for('profile.edit_profile') }}">
+                                <i class="fas fa-cog me-2"></i> Settings
+                            </a>
+                        </li>
+                        {% if current_user.is_admin %}
+                        <li>
+                            <a class="dropdown-item" href="{{ url_for('admin.dashboard') }}">
+                                <i class="fas fa-crown me-2"></i> Admin
+                            </a>
+                        </li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">
+                                <i class="fas fa-sign-out-alt me-2"></i> Logout
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+            
+            {% else %}
+            <!-- Guest Menu -->
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('auth.login') }}">
+                        <i class="fas fa-sign-in-alt me-1"></i> Login
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('auth.register') }}">
+                        <i class="fas fa-user-plus me-1"></i> Register
+                    </a>
+                </li>
+            </ul>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<!-- Mobile Sidebar Toggle -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Mobile sidebar toggle
+    const navbarToggler = document.querySelector('.navbar-toggler');
+    const sidebar = document.querySelector('.sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    
+    if (navbarToggler && sidebar) {
+        navbarToggler.addEventListener('click', function() {
+            sidebar.classList.toggle('show');
+            sidebarOverlay.classList.toggle('show');
+        });
+        
+        sidebarOverlay.addEventListener('click', function() {
+            sidebar.classList.remove('show');
+            this.classList.remove('show');
+        });
+    }
+    
+    // Auto-hide notifications after 5 seconds
+    const notifications = document.querySelectorAll('.alert');
+    notifications.forEach(alert => {
+        setTimeout(() => {
+            if (alert.parentNode) {
+                alert.style.opacity = '0';
+                setTimeout(() => {
+                    if (alert.parentNode) {
+                        alert.parentNode.removeChild(alert);
+                    }
+                }, 500);
+            }
+        }, 5000);
+    });
+    
+    // Load real-time notifications
+    loadNotifications();
+    setInterval(loadNotifications, 30000);
+});
+
+function loadNotifications() {
+    fetch('/api/notifications')
+        .then(response => response.json())
+        .then(data => updateNotifications(data))
+        .catch(error => console.error('Error:', error));
+}
+
+function updateNotifications(notifications) {
+    const dropdown = document.getElementById('notificationDropdown');
+    const countBadge = document.getElementById('notificationCount');
+    
+    // Clear existing notifications
+    const items = dropdown.querySelectorAll('li:not(.dropdown-header)');
+    items.forEach(item => item.remove());
+    
+    if (notifications.length === 0) {
+        countBadge.style.display = 'none';
+        const li = document.createElement('li');
+        li.innerHTML = '<span class="dropdown-item text-muted text-center">No new notifications</span>';
+        dropdown.appendChild(li);
+    } else {
+        countBadge.textContent = notifications.length;
+        countBadge.style.display = 'block';
+        
+        notifications.forEach(notification => {
+            const li = document.createElement('li');
+            li.innerHTML = `<a class="dropdown-item" href="${notification.link || '#'}">
+                <small class="text-muted">${notification.time}</small><br>
+                ${notification.message}
+            </a>`;
+            dropdown.appendChild(li);
+        });
+    }
+}
+});
+</script>

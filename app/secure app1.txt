@@ -1,0 +1,87 @@
+secure app1/
+├── app/
+│   ├── _init_.py
+│   ├── admin.py
+│   ├── ai_tool.py
+│   ├── ai_writer.py
+│   ├── auth.py
+│   ├── communities.py
+│   ├── crypto.py
+│   ├── gemini_client.py
+│   ├── groups.py
+│   ├── models.py  
+│   ├── profile.py          
+│   ├── profile.py
+│   ├── routes.py       
+│   ├── secure app1.txt
+│   ├── util.py
+│   ├── static/
+│   │   ├── css/
+│   │   │   ├── style.css
+│   │   │   ├── auth.css 
+│   │   │   ├── profile  
+│   │   │   └── responsive.css  
+│   │   ├── js/
+│   │   │   ├── auth.js    
+│   │   │   ├── profile.js 
+│   │   │   ├── main.js
+│   │   │   ├── communities.js
+│   │   │   └── ai-composer.js  
+│   │   └── images/
+│   │       ├── avatars/
+│   │       │    ├── default_avatar.png
+│   │       └── covers/
+│   └── templates/
+│       ├── base.html
+│       ├── index.html
+│       ├── login.html     
+│       ├── register.html  
+│       ├── profile.html   
+│       ├── inbox.html
+│       ├── compose.html
+│       ├── groups.html
+│       ├── communities.html
+│       ├── edit_profile.html
+│       ├── community_detail.html  
+│       ├── ai_write.html
+│       ├── navbar.html
+│       ├── admin/         
+│       │   ├── dashboard.html
+│       │   ├── analytics.html
+│       │   ├── messages.html
+│       │   ├── system_health.html
+│       │   ├── users.html
+│       │   └── communities.html
+│       └── components/    
+│           ├── navbar.html
+│           ├── community_card.html
+│           └── ai_composer.html
+├── instance/
+│     ├── uploads
+│     │     ├── attachments/
+│     │     ├── avatars/ 
+│     │     ├── covers/
+│     │     ├── documents/
+│     │     ├── videos/
+│     │
+│     └──  ├──secure_messenger.db
+│            ├──secure.db
+│
+│          
+├── migrations/           
+├── tests/
+├── uploads/
+│     ├── avatars/
+│     ├── documents/
+│     ├── videos/               
+├── .env
+├── config.py
+├── create_default_avatar_image.py
+├── fix_database.py
+├── fix_import.py
+├── requirements.txt
+├── run.py
+├── fix_util.py
+├── secure_messenger.db 
+├── setup.py         
+└── README.md

@@ -1,0 +1,69 @@
+<!-- app/templates/components/community_card.html -->
+<div class="card community-card h-100">
+    <div class="community-cover">
+        {% if community.cover_image and community.cover_image != 'default_cover.jpg' %}
+            <img src="{{ url_for('static', filename='images/covers/' + community.cover_image) }}" 
+                 alt="{{ community.name }}" class="w-100 h-100" style="object-fit: cover;">
+        {% endif %}
+        <div class="community-avatar">
+            {{ community.name[0].upper() }}
+        </div>
+    </div>
+    
+    <div class="card-body" style="padding-top: 35px;">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+            <h5 class="card-title mb-1">{{ community.name }}</h5>
+            <span class="badge {% if community.is_public %}bg-success{% else %}bg-warning{% endif %}">
+                {{ 'Public' if community.is_public else 'Private' }}
+            </span>
+        </div>
+        
+        <p class="card-text text-muted small">
+            {{ community.description[:100] + '...' if community.description and community.description|length > 100 else (community.description or 'No description provided.') }}
+        </p>
+        
+        <div class="community-meta">
+            <small class="text-muted">
+                <i class="fas fa-users me-1"></i>
+                {% set member_count = community.members.count() if community.members else 0 %}
+                {{ member_count }} member{{ 's' if member_count != 1 else '' }}
+            </small>
+            <br>
+            <small class="text-muted">
+                <i class="fas fa-calendar me-1"></i>
+                Created {{ community.created_at.strftime('%b %d, %Y') }}
+            </small>
+        </div>
+    </div>
+    
+    <div class="card-footer bg-transparent">
+        <div class="d-flex gap-2">
+            {% set is_member = current_user.community_memberships.filter_by(community_id=community.id).first() %}
+            {% if is_member %}
+                <form method="POST" action="{{ url_for('communities.leave_community', community_id=community.id) }}" class="flex-fill">
+                    <button type="submit" class="btn btn-outline-danger btn-sm w-100" 
+                            onclick="return confirm('Are you sure you want to leave this community?')">
+                        <i class="fas fa-sign-out-alt me-1"></i> Leave
+                    </button>
+                </form>
+            {% else %}
+                {% if community.is_public %}
+                    <form method="POST" action="{{ url_for('communities.join_community', community_id=community.id) }}" class="flex-fill">
+                        <button type="submit" class="btn btn-success btn-sm w-100">
+                            <i class="fas fa-sign-in-alt me-1"></i> Join
+                        </button>
+                    </form>
+                {% else %}
+                    <button class="btn btn-secondary btn-sm w-100" disabled>
+                        <i class="fas fa-lock me-1"></i> Private
+                    </button>
+                {% endif %}
+            {% endif %}
+            
+            <a href="{{ url_for('communities.community_detail', community_id=community.id) }}" 
+               class="btn btn-primary btn-sm">
+                <i class="fas fa-eye me-1"></i> View
+            </a>
+        </div>
+    </div>
+</div>

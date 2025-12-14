@@ -1,0 +1,232 @@
+<!-- app/templates/ai_write.html -->
+{% extends "base.html" %}
+
+{% block title %}AI Writing Assistant - Secure Messenger{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 main-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0"><i class="fas fa-robot me-2"></i>AI Writing Assistant</h1>
+                <div class="dropdown">
+                    <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-magic me-2"></i> Tools
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#" onclick="suggestImprovements()">Improve Writing</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="summarizeContent()">Summarize Text</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="checkGrammar()">Grammar Check</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#" onclick="analyzeTone()">Tone Analysis</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="fas fa-edit me-2"></i>Compose with AI</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="POST" action="{{ url_for('ai_tool.ai_write') }}">
+                                <!-- Writing Prompt -->
+                                <div class="mb-4">
+                                    <label for="prompt" class="form-label fw-semibold">
+                                        <i class="fas fa-lightbulb me-2"></i>What would you like to write?
+                                    </label>
+                                    <textarea class="form-control" id="prompt" name="prompt" rows="4" 
+                                              placeholder="Describe what you want to write. Be specific for better results! Examples:&#10;- A professional email to my manager about project updates&#10;- A friendly message to a colleague checking in&#10;- An announcement for my community about an upcoming event"
+                                              required>{{ prompt or '' }}</textarea>
+                                    <div class="d-flex justify-content-between align-items-center mt-2">
+                                        <small class="text-muted" id="promptCounter">0/500 characters</small>
+                                        <div>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" 
+                                                    onclick="clearPrompt()">
+                                                <i class="fas fa-eraser me-1"></i> Clear
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Writing Settings -->
+                                <div class="row mb-4">
+                                    <div class="col-md-4">
+                                        <label for="writing_style" class="form-label fw-semibold">Writing Style</label>
+                                        <select class="form-select" id="writing_style" name="writing_style">
+                                            <option value="professional" {% if writing_style == 'professional' %}selected{% endif %}>Professional</option>
+                                            <option value="casual" {% if writing_style == 'casual' %}selected{% endif %}>Casual</option>
+                                            <option value="academic" {% if writing_style == 'academic' %}selected{% endif %}>Academic</option>
+                                            <option value="creative" {% if writing_style == 'creative' %}selected{% endif %}>Creative</option>
+                                            <option value="technical" {% if writing_style == 'technical' %}selected{% endif %}>Technical</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="tone" class="form-label fw-semibold">Tone</label>
+                                        <select class="form-select" id="tone" name="tone">
+                                            <option value="neutral" {% if tone == 'neutral' %}selected{% endif %}>Neutral</option>
+                                            <option value="friendly" {% if tone == 'friendly' %}selected{% endif %}>Friendly</option>
+                                            <option value="formal" {% if tone == 'formal' %}selected{% endif %}>Formal</option>
+                                            <option value="enthusiastic" {% if tone == 'enthusiastic' %}selected{% endif %}>Enthusiastic</option>
+                                            <option value="urgent" {% if tone == 'urgent' %}selected{% endif %}>Urgent</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="length" class="form-label fw-semibold">Length</label>
+                                        <select class="form-select" id="length" name="length">
+                                            <option value="short" {% if length == 'short' %}selected{% endif %}>Short</option>
+                                            <option value="medium" {% if length == 'medium' %}selected{% endif %}>Medium</option>
+                                            <option value="long" {% if length == 'long' %}selected{% endif %}>Long</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Settings Preview -->
+                                <div class="mb-4">
+                                    <small class="text-muted" id="settingsPreview">
+                                        Style: {{ writing_style or 'professional' }}, 
+                                        Tone: {{ tone or 'neutral' }}, 
+                                        Length: {{ length or 'medium' }}
+                                    </small>
+                                </div>
+
+                                <!-- Generate Button -->
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-primary btn-lg" id="generateContent">
+                                        <i class="fas fa-magic me-2"></i> Generate Content
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Quick Prompts -->
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Prompts</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-2" id="templateButtons">
+                                <!-- Quick prompts will be loaded by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Sidebar -->
+                <div class="col-lg-4">
+                    <!-- Loading Indicator -->
+                    <div class="card shadow-sm mb-4 d-none" id="loadingIndicator">
+                        <div class="card-body text-center py-5">
+                            <div class="spinner-border text-primary mb-3" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <h6>Generating your content...</h6>
+                            <p class="text-muted small mb-0">This may take a few seconds</p>
+                        </div>
+                    </div>
+
+                    <!-- Results Section -->
+                    <div class="card shadow-sm mb-4 {% if not result %}d-none{% endif %}" id="resultSection">
+                        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-check me-2"></i>Generated Content</h5>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="#" onclick="regenerateContent()">Regenerate</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="shortenContent()">Make Shorter</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="lengthenContent()">Make Longer</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <textarea class="form-control" id="result" rows="12" readonly 
+                                      placeholder="Your generated content will appear here...">{{ result or '' }}</textarea>
+                            <div class="d-grid gap-2 mt-3">
+                                <button type="button" class="btn btn-success" id="copyResult">
+                                    <i class="fas fa-copy me-2"></i> Copy to Clipboard
+                                </button>
+                                <button type="button" class="btn btn-outline-primary" id="useInMessage">
+                                    <i class="fas fa-envelope me-2"></i> Use in Message
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Writing Tips -->
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-tips me-2"></i>AI Writing Tips</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="tips-list">
+                                <div class="tip-item d-flex align-items-start mb-3">
+                                    <i class="fas fa-check-circle text-success me-2 mt-1"></i>
+                                    <div>
+                                        <strong>Be Specific</strong>
+                                        <p class="small text-muted mb-0">Provide clear context and details for better results</p>
+                                    </div>
+                                </div>
+                                <div class="tip-item d-flex align-items-start mb-3">
+                                    <i class="fas fa-check-circle text-success me-2 mt-1"></i>
+                                    <div>
+                                        <strong>Define Your Audience</strong>
+                                        <p class="small text-muted mb-0">Mention who you're writing to for appropriate tone</p>
+                                    </div>
+                                </div>
+                                <div class="tip-item d-flex align-items-start mb-3">
+                                    <i class="fas fa-check-circle text-success me-2 mt-1"></i>
+                                    <div>
+                                        <strong>Specify Purpose</strong>
+                                        <p class="small text-muted mb-0">Clearly state what you want to achieve</p>
+                                    </div>
+                                </div>
+                                <div class="tip-item d-flex align-items-start">
+                                    <i class="fas fa-check-circle text-success me-2 mt-1"></i>
+                                    <div>
+                                        <strong>Include Examples</strong>
+                                        <p class="small text-muted mb-0">Reference similar content you like for style guidance</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.tip-item {
+    transition: transform 0.2s ease;
+}
+
+.tip-item:hover {
+    transform: translateX(5px);
+}
+
+#result {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    resize: vertical;
+}
+
+.quick-prompt {
+    transition: all 0.3s ease;
+}
+
+.quick-prompt:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+</style>
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/ai-composer.js') }}"></script>
+{% endblock %}
+{% endblock %}

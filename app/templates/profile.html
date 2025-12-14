@@ -1,0 +1,289 @@
+<!-- app/templates/profile.html -->
+{% extends "base.html" %}
+
+{% block title %}Profile - {{ user.username }} - Secure Messenger{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <!-- Profile Sidebar -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    {% if user.profile_picture and user.profile_picture != 'default_avatar.png' %}
+                    <img src="{{ url_for('main.uploaded_file', filename='avatars/' + user.profile_picture) }}" 
+                         alt="{{ user.username }}" class="avatar avatar-lg rounded-circle mb-3">
+                    {% else %}
+                    <img src="{{ url_for('static', filename='images/avatars/default_avatar.png') }}" 
+                         alt="{{ user.username }}" class="avatar avatar-lg rounded-circle mb-3">
+                    {% endif %}
+                    <h4 class="card-title">{{ user.first_name }} {{ user.last_name }}</h4>
+                    <p class="text-muted">@{{ user.username }}</p>
+                    
+                    {% if user.bio %}
+                    <p class="card-text">{{ user.bio }}</p>
+                    {% else %}
+                    <p class="card-text text-muted">No bio yet</p>
+                    {% endif %}
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('profile.edit_profile') }}" class="btn btn-primary">
+                            <i class="fas fa-edit me-2"></i> Edit Profile
+                        </a>
+                        <a href="{{ url_for('main.compose') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-edit me-2"></i> Compose Message
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="card-footer">
+                    <small class="text-muted">
+                        <i class="fas fa-calendar me-1"></i>
+                        Joined {{ user.created_at.strftime('%B %Y') }}
+                    </small>
+                    {% if user.last_login %}
+                    <br>
+                    <small class="text-muted">
+                        <i class="fas fa-clock me-1"></i>
+                        Last login {{ user.last_login.strftime('%b %d, %Y %I:%M %p') }}
+                    </small>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Quick Stats -->
+            <div class="card mt-4 shadow-sm">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Quick Stats</h6>
+                </div>
+                <div class="card-body" id="userStats">
+                    <div class="text-center py-3">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-8">
+            <!-- Profile Navigation -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <ul class="nav nav-pills nav-fill" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link profile-tab active" data-target="activity" href="#">
+                                <i class="fas fa-history me-2"></i>Activity
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link profile-tab" data-target="messages" href="#">
+                                <i class="fas fa-envelope me-2"></i>Messages
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link profile-tab" data-target="communities" href="#">
+                                <i class="fas fa-users me-2"></i>Communities
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link profile-tab" data-target="settings" href="#">
+                                <i class="fas fa-cog me-2"></i>Settings
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Activity Section -->
+            <div class="profile-section active" id="activity">
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Activity</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="activity-list">
+                            <div class="activity-item d-flex align-items-center mb-3">
+                                <div class="activity-icon bg-primary text-white rounded-circle me-3">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h6 class="mb-1">Sent a message</h6>
+                                    <p class="text-muted mb-0">Just now</p>
+                                </div>
+                            </div>
+                            
+                            <div class="activity-item d-flex align-items-center mb-3">
+                                <div class="activity-icon bg-success text-white rounded-circle me-3">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h6 class="mb-1">Joined "Tech Enthusiasts" community</h6>
+                                    <p class="text-muted mb-0">2 hours ago</p>
+                                </div>
+                            </div>
+                            
+                            <div class="activity-item d-flex align-items-center mb-3">
+                                <div class="activity-icon bg-info text-white rounded-circle me-3">
+                                    <i class="fas fa-robot"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h6 class="mb-1">Used AI Writer</h6>
+                                    <p class="text-muted mb-0">Yesterday</p>
+                                </div>
+                            </div>
+                            
+                            <div class="activity-item d-flex align-items-center">
+                                <div class="activity-icon bg-warning text-white rounded-circle me-3">
+                                    <i class="fas fa-user-plus"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h6 class="mb-1">Profile updated</h6>
+                                    <p class="text-muted mb-0">3 days ago</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Messages Section -->
+            <div class="profile-section" id="messages">
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-envelope me-2"></i>Recent Messages</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted">Your recent message activity will appear here.</p>
+                        <a href="{{ url_for('main.inbox') }}" class="btn btn-primary">
+                            <i class="fas fa-inbox me-2"></i> Go to Inbox
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Communities Section -->
+            <div class="profile-section" id="communities">
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-users me-2"></i>Your Communities</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted">Communities you've joined will appear here.</p>
+                        <a href="{{ url_for('communities.communities') }}" class="btn btn-primary">
+                            <i class="fas fa-globe me-2"></i> Browse Communities
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Settings Section -->
+            <div class="profile-section" id="settings">
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-cog me-2"></i>Account Settings</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-user-edit fa-2x text-primary mb-3"></i>
+                                        <h6>Profile Settings</h6>
+                                        <p class="text-muted small">Update your personal information and preferences</p>
+                                        <a href="{{ url_for('profile.edit_profile') }}" class="btn btn-sm btn-primary">
+                                            Manage Profile
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-shield-alt fa-2x text-success mb-3"></i>
+                                        <h6>Privacy & Security</h6>
+                                        <p class="text-muted small">Control your privacy settings and security options</p>
+                                        <button class="btn btn-sm btn-success" disabled>
+                                            Coming Soon
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-bell fa-2x text-warning mb-3"></i>
+                                        <h6>Notifications</h6>
+                                        <p class="text-muted small">Manage your email and push notification preferences</p>
+                                        <button class="btn btn-sm btn-warning" disabled>
+                                            Coming Soon
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-download fa-2x text-info mb-3"></i>
+                                        <h6>Data Export</h6>
+                                        <p class="text-muted small">Download your personal data and message history</p>
+                                        <button class="btn btn-sm btn-info" id="exportDataBtn">
+                                            <i class="fas fa-download me-1"></i> Export Data
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.activity-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.profile-section {
+    display: none;
+}
+
+.profile-section.active {
+    display: block;
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.nav-pills .nav-link.active {
+    background: linear-gradient(135deg, var(--primary-color), #2980b9);
+    border: none;
+}
+
+.card.bg-light {
+    border: 1px solid #e9ecef;
+    transition: transform 0.3s ease;
+}
+
+.card.bg-light:hover {
+    transform: translateY(-2px);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+{% endblock %}

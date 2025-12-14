@@ -1,0 +1,252 @@
+<!-- app/templates/communities.html -->
+{% extends "base.html" %}
+
+{% block title %}Communities - Secure Messenger{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 main-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0"><i class="fas fa-globe me-2"></i>Communities</h1>
+                <div class="d-flex gap-2">
+                    <div class="input-group input-group-sm" style="width: 250px;">
+                        <input type="text" class="form-control" placeholder="Search communities..." id="communitySearch">
+                        <button class="btn btn-outline-secondary" type="button">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createCommunityModal">
+                        <i class="fas fa-plus me-2"></i> Create Community
+                    </button>
+                </div>
+            </div>
+
+            <!-- Your Communities -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-home me-2"></i>Your Communities</h5>
+                    <span class="badge bg-primary">{{ user_communities|length }}</span>
+                </div>
+                <div class="card-body">
+                    {% if user_communities %}
+                    <div class="row">
+                        {% for community in user_communities %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            {% include 'components/community_card.html' %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-globe-americas fa-4x text-muted mb-3"></i>
+                        <h4 class="text-muted">No Communities Yet</h4>
+                        <p class="text-muted">You haven't joined any communities yet.</p>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createCommunityModal">
+                            <i class="fas fa-plus me-2"></i> Create Your First Community
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Discover Communities -->
+            <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-compass me-2"></i>Discover Communities</h5>
+                    <span class="badge bg-success">{{ public_communities|length }}</span>
+                </div>
+                <div class="card-body">
+                    {% if public_communities %}
+                    <div class="row">
+                        {% for community in public_communities %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            {% include 'components/community_card.html' %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No Public Communities Available</h5>
+                        <p class="text-muted">There are no public communities to join at the moment.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Community Modal -->
+<div class="modal fade" id="createCommunityModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus me-2"></i>Create New Community</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('communities.create_community') }}" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="communityName" class="form-label">Community Name</label>
+                                <input type="text" class="form-control" id="communityName" name="name" required 
+                                       placeholder="Enter community name" maxlength="100">
+                                <div class="form-text">Choose a unique and descriptive name for your community.</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="communityDescription" class="form-label">Description</label>
+                                <textarea class="form-control" id="communityDescription" name="description" rows="4"
+                                          placeholder="Describe the purpose and focus of this community"></textarea>
+                                <div class="form-text">Tell people what your community is about.</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="isPublic" name="is_public" checked>
+                                    <label class="form-check-label" for="isPublic">
+                                        Public Community
+                                    </label>
+                                </div>
+                                <small class="form-text text-muted">
+                                    Public communities are visible to everyone. Private communities require invitation.
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="coverImage" class="form-label">Cover Image</label>
+                                <input type="file" class="form-control" id="coverImage" name="cover_image" 
+                                       accept="image/*">
+                                <div class="form-text">
+                                    Optional. Recommended size: 1200x300 pixels. Max 5MB.
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Community Guidelines</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="respectful" required>
+                                    <label class="form-check-label" for="respectful">
+                                        I will maintain a respectful and inclusive environment
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="moderate" required>
+                                    <label class="form-check-label" for="moderate">
+                                        I will actively moderate content and members
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="terms" required>
+                                    <label class="form-check-label" for="terms">
+                                        I agree to the community guidelines and terms of service
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Community Creator Responsibilities:</strong><br>
+                                As a community creator, you are responsible for moderating content, 
+                                managing members, and ensuring a positive environment for all participants.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Community</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Community search functionality
+    const searchInput = document.getElementById('communitySearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const communityCards = document.querySelectorAll('.community-card');
+            
+            communityCards.forEach(card => {
+                const communityName = card.querySelector('.card-title').textContent.toLowerCase();
+                const communityDesc = card.querySelector('.card-text').textContent.toLowerCase();
+                
+                if (communityName.includes(searchTerm) || communityDesc.includes(searchTerm)) {
+                    card.parentElement.style.display = 'block';
+                } else {
+                    card.parentElement.style.display = 'none';
+                }
+            });
+        });
+    }
+    
+    // Form validation for create community
+    const createCommunityForm = document.querySelector('#createCommunityModal form');
+    if (createCommunityForm) {
+        createCommunityForm.addEventListener('submit', function(e) {
+            const communityName = document.getElementById('communityName').value.trim();
+            const respectful = document.getElementById('respectful').checked;
+            const moderate = document.getElementById('moderate').checked;
+            const terms = document.getElementById('terms').checked;
+            
+            if (!communityName) {
+                e.preventDefault();
+                alert('Please enter a community name.');
+                return;
+            }
+            
+            if (communityName.length < 3) {
+                e.preventDefault();
+                alert('Community name must be at least 3 characters long.');
+                return;
+            }
+            
+            if (!respectful || !moderate || !terms) {
+                e.preventDefault();
+                alert('Please agree to all community guidelines.');
+                return;
+            }
+            
+            // File size validation
+            const coverImage = document.getElementById('coverImage');
+            if (coverImage.files.length > 0) {
+                const file = coverImage.files[0];
+                if (file.size > 5 * 1024 * 1024) { // 5MB
+                    e.preventDefault();
+                    alert('Cover image must be less than 5MB.');
+                    return;
+                }
+            }
+        });
+    }
+    
+    // Cover image preview
+    const coverImageInput = document.getElementById('coverImage');
+    if (coverImageInput) {
+        coverImageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // You could add a preview feature here
+                    console.log('Cover image selected:', file.name);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

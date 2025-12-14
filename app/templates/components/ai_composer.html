@@ -1,0 +1,72 @@
+<div class="card community-card">
+    <div class="card-image">
+        <figure class="image is-4by3">
+            <img src="{{ community.cover_image or url_for('static', filename='images/default-community-cover.jpg') }}" alt="{{ community.name }}">
+        </figure>
+    </div>
+    <div class="card-content">
+        <div class="media">
+            <div class="media-left">
+                <figure class="image is-48x48">
+                    <img class="is-rounded" src="{{ community.owner.avatar_url or url_for('static', filename='images/default-avatar.png') }}" alt="Owner">
+                </figure>
+            </div>
+            <div class="media-content">
+                <p class="title is-5">{{ community.name }}</p>
+                <p class="subtitle is-6">By {{ community.owner.display_name or decrypt_pii(community.owner.username_enc) }}</p>
+            </div>
+        </div>
+        
+        <div class="content">
+            <p>{{ community.description or "No description provided." }}</p>
+            
+            <div class="tags">
+                {% if community.tags %}
+                    {% for tag in community.tags.split(',') %}
+                        <span class="tag is-primary is-light">{{ tag.strip() }}</span>
+                    {% endfor %}
+                {% endif %}
+                <span class="tag is-{{ 'success' if community.visibility == 'public' else 'info' }}">
+                    {{ community.visibility|title }}
+                </span>
+            </div>
+            
+            <div class="community-stats is-flex is-justify-content-space-between mt-3">
+                <span class="icon-text">
+                    <span class="icon">
+                        <i class="fas fa-users"></i>
+                    </span>
+                    <span>{{ community.member_count }} members</span>
+                </span>
+                <span class="icon-text">
+                    <span class="icon">
+                        <i class="fas fa-calendar"></i>
+                    </span>
+                    <span>{{ community.created_at.strftime('%b %Y') }}</span>
+                </span>
+            </div>
+        </div>
+        
+        <footer class="card-footer">
+            {% if community.is_member %}
+                <a href="{{ url_for('communities.community_detail', community_id=community.id) }}" class="card-footer-item">
+                    <span class="icon">👀</span>
+                    <span>View</span>
+                </a>
+                <a href="#" class="card-footer-item has-text-danger leave-community-btn" data-community-id="{{ community.id }}">
+                    <span class="icon">🚪</span>
+                    <span>Leave</span>
+                </a>
+            {% else %}
+                <a href="{{ url_for('communities.community_detail', community_id=community.id) }}" class="card-footer-item">
+                    <span class="icon">👀</span>
+                    <span>View</span>
+                </a>
+                <a href="#" class="card-footer-item has-text-primary join-community-btn" data-community-id="{{ community.id }}">
+                    <span class="icon">➕</span>
+                    <span>Join</span>
+                </a>
+            {% endif %}
+        </footer>
+    </div>
+</div>

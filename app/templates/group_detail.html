@@ -1,0 +1,71 @@
+<!-- app/templates/group_detail.html -->
+{% extends "base.html" %}
+
+{% block title %}{{ group.name }} - Secure Messenger{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-md-9 col-lg-10 main-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 mb-0"><i class="fas fa-users me-2"></i>{{ group.name }}</h1>
+                    <p class="text-muted mb-0">{{ group.description or 'No description provided.' }}</p>
+                </div>
+                <div>
+                    <span class="badge {% if group.is_public %}bg-success{% else %}bg-warning{% endif %} me-2">
+                        {{ 'Public' if group.is_public else 'Private' }}
+                    </span>
+                    <a href="{{ url_for('groups.groups') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Groups
+                    </a>
+                </div>
+            </div>
+
+            <!-- Group Messages -->
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-comments me-2"></i>Group Messages</h5>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                        <div class="message-item p-3 mb-3 border rounded">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <strong>User #{{ message.sender_id }}</strong>
+                                <small class="text-muted">{{ message.created_at.strftime('%b %d, %Y at %I:%M %p') }}</small>
+                            </div>
+                            <p class="mb-0">{{ message.message }}</p>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-comments fa-4x text-muted mb-3"></i>
+                        <h4 class="text-muted">No Messages Yet</h4>
+                        <p class="text-muted">Be the first to send a message to this group!</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Send Message Form -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-pen me-2"></i>Send Message</h6>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('groups.send_group_message', group_id=group.id) }}">
+                        <div class="mb-3">
+                            <textarea class="form-control" name="message" rows="3" 
+                                      placeholder="Type your message..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane me-1"></i> Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

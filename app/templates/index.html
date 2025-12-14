@@ -1,0 +1,297 @@
+<!-- app/templates/index.html -->
+{% extends "base.html" %}
+
+{% block title %}Home - Secure Messenger{% endblock %}
+
+{% block content %}
+<div class="hero-section bg-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">
+                    Secure Messaging<br>
+                    <span class="text-warning">Reimagined</span>
+                </h1>
+                <p class="lead mb-4">
+                    Experience end-to-end encrypted messaging with AI-powered features. 
+                    Connect securely with friends, groups, and communities.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    {% if not current_user.is_authenticated %}
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg px-4">
+                        <i class="fas fa-rocket me-2"></i> Get Started
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg px-4">
+                        <i class="fas fa-sign-in-alt me-2"></i> Sign In
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('main.inbox') }}" class="btn btn-light btn-lg px-4">
+                        <i class="fas fa-inbox me-2"></i> Go to Inbox
+                    </a>
+                    <a href="{{ url_for('main.compose') }}" class="btn btn-outline-light btn-lg px-4">
+                        <i class="fas fa-edit me-2"></i> Compose Message
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="hero-image mt-4 mt-lg-0">
+                    <i class="fas fa-shield-alt display-1 text-warning mb-3"></i>
+                    <div class="security-badge">
+                        <span class="badge bg-success fs-6 p-3">
+                            <i class="fas fa-lock me-2"></i>End-to-End Encrypted
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Why Choose Secure Messenger?</h2>
+            <p class="lead text-muted">Powerful features for secure and efficient communication</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-primary text-white rounded-circle mx-auto mb-3">
+                            <i class="fas fa-lock fa-2x"></i>
+                        </div>
+                        <h5 class="fw-bold">Military-Grade Encryption</h5>
+                        <p class="text-muted">
+                            Your messages are protected with end-to-end encryption. 
+                            Only you and the recipient can read them.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="feature-card card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-success text-white rounded-circle mx-auto mb-3">
+                            <i class="fas fa-robot fa-2x"></i>
+                        </div>
+                        <h5 class="fw-bold">AI-Powered Assistant</h5>
+                        <p class="text-muted">
+                            Get help writing messages, summarizing content, and 
+                            generating replies with our advanced AI.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="feature-card card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-info text-white rounded-circle mx-auto mb-3">
+                            <i class="fas fa-users fa-2x"></i>
+                        </div>
+                        <h5 class="fw-bold">Groups & Communities</h5>
+                        <p class="text-muted">
+                            Create and join groups and communities for 
+                            collaborative discussions and file sharing.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="feature-card card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-warning text-white rounded-circle mx-auto mb-3">
+                            <i class="fas fa-file-upload fa-2x"></i>
+                        </div>
+                        <h5 class="fw-bold">File Sharing</h5>
+                        <p class="text-muted">
+                            Share documents, images, and videos securely 
+                            with support for large file transfers.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="feature-card card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-danger text-white rounded-circle mx-auto mb-3">
+                            <i class="fas fa-shield-alt fa-2x"></i>
+                        </div>
+                        <h5 class="fw-bold">Spam Protection</h5>
+                        <p class="text-muted">
+                            Advanced spam detection keeps your inbox clean 
+                            and protects you from unwanted messages.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="feature-card card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-secondary text-white rounded-circle mx-auto mb-3">
+                            <i class="fas fa-mobile-alt fa-2x"></i>
+                        </div>
+                        <h5 class="fw-bold">Fully Responsive</h5>
+                        <p class="text-muted">
+                            Access your messages from any device with our 
+                            mobile-optimized, responsive design.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 col-6 mb-4">
+                <div class="stat-item">
+                    <h3 class="fw-bold text-primary display-4" id="usersCount">10K+</h3>
+                    <p class="text-muted fw-semibold">Active Users</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-4">
+                <div class="stat-item">
+                    <h3 class="fw-bold text-success display-4" id="messagesCount">50K+</h3>
+                    <p class="text-muted fw-semibold">Messages Sent</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-4">
+                <div class="stat-item">
+                    <h3 class="fw-bold text-info display-4" id="communitiesCount">500+</h3>
+                    <p class="text-muted fw-semibold">Communities</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-4">
+                <div class="stat-item">
+                    <h3 class="fw-bold text-warning display-4" id="encryptionCount">99.9%</h3>
+                    <p class="text-muted fw-semibold">Encryption Rate</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 bg-dark text-white">
+    <div class="container text-center">
+        <h2 class="fw-bold mb-3">Ready to Get Started?</h2>
+        <p class="lead mb-4">Join thousands of users who trust Secure Messenger for their private communications.</p>
+        {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-5">
+            <i class="fas fa-user-plus me-2"></i> Create Your Account
+        </a>
+        {% else %}
+        <a href="{{ url_for('main.compose') }}" class="btn btn-primary btn-lg px-5">
+            <i class="fas fa-edit me-2"></i> Send Your First Message
+        </a>
+        {% endif %}
+    </div>
+</section>
+
+<style>
+.hero-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.feature-icon {
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.feature-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important;
+}
+
+.hero-image {
+    position: relative;
+}
+
+.security-badge {
+    position: absolute;
+    bottom: -10px;
+    right: 20px;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.stat-item h3 {
+    font-size: 3rem;
+}
+
+@media (max-width: 768px) {
+    .stat-item h3 {
+        font-size: 2rem;
+    }
+    
+    .hero-section .display-4 {
+        font-size: 2.5rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate stats counting
+    function animateCounter(element, start, end, duration) {
+        let startTimestamp = null;
+        const step = (timestamp) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            const value = Math.floor(progress * (end - start) + start);
+            element.textContent = value.toLocaleString() + (element.id === 'encryptionCount' ? '%' : '+');
+            if (progress < 1) {
+                window.requestAnimationFrame(step);
+            }
+        };
+        window.requestAnimationFrame(step);
+    }
+    
+    // Start animation when element is in viewport
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const element = entry.target;
+                const target = parseInt(element.getAttribute('data-target'));
+                animateCounter(element, 0, target, 2000);
+                observer.unobserve(element);
+            }
+        });
+    });
+    
+    // Observe stat elements
+    document.querySelectorAll('#usersCount, #messagesCount, #communitiesCount, #encryptionCount').forEach(el => {
+        const targets = {
+            'usersCount': 10000,
+            'messagesCount': 50000,
+            'communitiesCount': 500,
+            'encryptionCount': 99.9
+        };
+        el.setAttribute('data-target', targets[el.id]);
+        observer.observe(el);
+    });
+});
+</script>
+{% endblock %}

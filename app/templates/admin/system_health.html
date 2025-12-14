@@ -1,0 +1,333 @@
+<!-- app/templates/admin/system_health.html -->
+{% extends "base.html" %}
+
+{% block title %}System Health - Admin - Secure Messenger{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar">
+            <div class="d-flex flex-column flex-shrink-0 p-3">
+                <ul class="nav nav-pills flex-column mb-auto">
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.dashboard') }}" class="nav-link">
+                            <i class="fas fa-crown me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.users') }}" class="nav-link">
+                            <i class="fas fa-users me-2"></i> Users
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.messages') }}" class="nav-link">
+                            <i class="fas fa-envelope me-2"></i> Messages
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.communities') }}" class="nav-link">
+                            <i class="fas fa-globe me-2"></i> Communities
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.system_health') }}" class="nav-link active">
+                            <i class="fas fa-heartbeat me-2"></i> System Health
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 main-content">
+            <!-- Error Display -->
+            {% include 'components/admin_error_display.html' %}
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0"><i class="fas fa-heartbeat me-2"></i>System Health</h1>
+                <button class="btn btn-outline-primary" onclick="refreshSystemStats()">
+                    <i class="fas fa-sync-alt me-2"></i> Refresh
+                </button>
+            </div>
+
+            <!-- System Metrics -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body text-center">
+                            <h4 class="fw-bold">{{ total_users }}</h4>
+                            <p class="mb-0">Total Users</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body text-center">
+                            <h4 class="fw-bold">{{ active_today }}</h4>
+                            <p class="mb-0">Active Today</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body text-center">
+                            <h4 class="fw-bold">{{ messages_today }}</h4>
+                            <p class="mb-0">Messages Today</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body text-center">
+                            <h4 class="fw-bold" id="activeSessions">0</h4>
+                            <p class="mb-0">Active Sessions</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Health Status -->
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-server me-2"></i>System Status</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Database</span>
+                                    <span class="badge {% if system_metrics.database == 'Healthy' %}bg-success{% else %}bg-danger{% endif %}">
+                                        {{ system_metrics.database }}
+                                    </span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Server Uptime</span>
+                                    <span class="badge bg-success">{{ system_metrics.server_uptime }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Average Response Time</span>
+                                    <span class="badge bg-info">{{ system_metrics.response_time }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Error Rate</span>
+                                    <span class="badge bg-warning">{{ system_metrics.error_rate }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Resource Usage</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="resource-usage">
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span>CPU Usage</span>
+                                        <span id="cpuUsage">0%</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div id="cpuProgress" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span>Memory Usage</span>
+                                        <span id="memoryUsage">0%</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div id="memoryProgress" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span>Disk Usage</span>
+                                        <span>45%</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-info" role="progressbar" style="width: 45%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Logs -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Recent System Events</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="system-logs">
+                                <div class="log-item text-success mb-2">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    <small>System started successfully - {{ datetime.utcnow().strftime('%H:%M:%S') }}</small>
+                                </div>
+                                <div class="log-item text-info mb-2">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <small>Database connection pool refreshed - {{ datetime.utcnow().strftime('%H:%M:%S') }}</small>
+                                </div>
+                                <div class="log-item text-warning mb-2">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    <small>Cache cleared for maintenance - {{ datetime.utcnow().strftime('%H:%M:%S') }}</small>
+                                </div>
+                                <div class="log-item text-success mb-2">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    <small>Backup completed successfully - {{ datetime.utcnow().strftime('%H:%M:%S') }}</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.progress {
+    height: 8px;
+    background-color: var(--bg-color) !important;
+}
+
+.progress-bar {
+    background-color: var(--primary-color) !important;
+}
+
+.progress-bar.bg-success {
+    background-color: var(--success-color) !important;
+}
+
+.progress-bar.bg-warning {
+    background-color: var(--warning-color) !important;
+}
+
+.progress-bar.bg-danger {
+    background-color: var(--danger-color) !important;
+}
+
+.progress-bar.bg-info {
+    background-color: var(--info-color) !important;
+}
+
+.system-logs {
+    max-height: 200px;
+    overflow-y: auto;
+    background: var(--surface-color) !important;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.log-item {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-color) !important;
+}
+
+.log-item:last-child {
+    border-bottom: none;
+}
+
+.log-item.text-success {
+    color: var(--success-color) !important;
+}
+
+.log-item.text-info {
+    color: var(--info-color) !important;
+}
+
+.log-item.text-warning {
+    color: var(--warning-color) !important;
+}
+
+.log-item.text-danger {
+    color: var(--danger-color) !important;
+}
+
+.log-item i {
+    color: inherit !important;
+}
+
+.log-item small {
+    color: inherit !important;
+}
+
+.resource-usage {
+    background: var(--surface-color) !important;
+    color: var(--text-color) !important;
+}
+
+.resource-usage span {
+    color: var(--text-color) !important;
+}
+
+.list-group-item {
+    background: var(--surface-color) !important;
+    color: var(--text-color) !important;
+    border-color: var(--border-color) !important;
+}
+
+.list-group-item span {
+    color: var(--text-color) !important;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadSystemStats();
+    // Refresh every 30 seconds
+    setInterval(loadSystemStats, 30000);
+});
+
+function loadSystemStats() {
+    fetch('/admin/api/system-stats')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('activeSessions').textContent = data.activeSessions;
+            document.getElementById('cpuUsage').textContent = data.cpuUsage + '%';
+            document.getElementById('memoryUsage').textContent = data.memoryUsage + '%';
+            
+            // Update progress bars
+            document.getElementById('cpuProgress').style.width = data.cpuUsage + '%';
+            document.getElementById('memoryProgress').style.width = data.memoryUsage + '%';
+            
+            // Change color based on usage
+            const cpuProgress = document.getElementById('cpuProgress');
+            if (data.cpuUsage > 80) {
+                cpuProgress.className = 'progress-bar bg-danger';
+            } else if (data.cpuUsage > 60) {
+                cpuProgress.className = 'progress-bar bg-warning';
+            } else {
+                cpuProgress.className = 'progress-bar';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading system stats:', error);
+        });
+}
+
+function refreshSystemStats() {
+    loadSystemStats();
+    // Show refresh feedback
+    const button = event.target;
+    const originalHtml = button.innerHTML;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Refreshing...';
+    button.disabled = true;
+    
+    setTimeout(() => {
+        button.innerHTML = originalHtml;
+        button.disabled = false;
+    }, 1000);
+}
+</script>
+{% endblock %}

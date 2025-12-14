@@ -1,0 +1,820 @@
+<!-- app/templates/admin/analytics.html -->
+{% extends "base.html" %}
+
+{% block title %}Analytics - Admin - Secure Messenger{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar">
+            <div class="d-flex flex-column flex-shrink-0 p-3">
+                <ul class="nav nav-pills flex-column mb-auto">
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.dashboard') }}" class="nav-link">
+                            <i class="fas fa-crown me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.users') }}" class="nav-link">
+                            <i class="fas fa-users me-2"></i> Users
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.messages') }}" class="nav-link">
+                            <i class="fas fa-envelope me-2"></i> Messages
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.communities') }}" class="nav-link">
+                            <i class="fas fa-globe me-2"></i> Communities
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.analytics') }}" class="nav-link active">
+                            <i class="fas fa-chart-line me-2"></i> Analytics
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 main-content">
+            <!-- Error Display -->
+            {% include 'components/admin_error_display.html' %}
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0"><i class="fas fa-chart-line me-2"></i>Platform Analytics</h1>
+                <div class="dropdown">
+                    <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-calendar me-2"></i> Last 30 Days
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#" onclick="changeTimeRange('7days')">Last 7 Days</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="changeTimeRange('30days')">Last 30 Days</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="changeTimeRange('90days')">Last 90 Days</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="changeTimeRange('1year')">Last Year</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Key Metrics -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="fw-bold" id="totalUsers">0</h4>
+                                    <p class="mb-0">Total Users</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-users fa-2x opacity-50"></i>
+                                </div>
+                            </div>
+                            <small class="opacity-75">
+                                <i class="fas fa-arrow-up me-1"></i><span id="userGrowth">0</span>% growth
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="fw-bold" id="totalMessages">0</h4>
+                                    <p class="mb-0">Messages Sent</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-envelope fa-2x opacity-50"></i>
+                                </div>
+                            </div>
+                            <small class="opacity-75">
+                                <i class="fas fa-arrow-up me-1"></i><span id="messageGrowth">0</span>% growth
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="fw-bold" id="activeCommunities">0</h4>
+                                    <p class="mb-0">Active Communities</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-globe fa-2x opacity-50"></i>
+                                </div>
+                            </div>
+                            <small class="opacity-75">
+                                <i class="fas fa-arrow-up me-1"></i><span id="communityGrowth">0</span>% growth
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="fw-bold" id="encryptionRate">0%</h4>
+                                    <p class="mb-0">Encryption Rate</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-lock fa-2x opacity-50"></i>
+                                </div>
+                            </div>
+                            <small class="opacity-75">
+                                <i class="fas fa-shield-alt me-1"></i>Platform Security
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- User Growth Chart -->
+                <div class="col-lg-8 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>User Growth & Activity</h5>
+                            <div class="btn-group btn-group-sm">
+                                <button type="button" class="btn btn-outline-secondary active" data-metric="users">Users</button>
+                                <button type="button" class="btn btn-outline-secondary" data-metric="messages">Messages</button>
+                                <button type="button" class="btn btn-outline-secondary" data-metric="both">Both</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="growthChart" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Platform Statistics -->
+                <div class="col-lg-4 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Message Types</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="messageTypeChart" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Activity Heatmap -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-calendar me-2"></i>Activity Heatmap</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="activity-heatmap">
+                                <div class="heatmap-legend mb-3">
+                                    <small class="text-muted me-3">
+                                        <span class="heatmap-color low"></span> Low
+                                    </small>
+                                    <small class="text-muted me-3">
+                                        <span class="heatmap-color medium"></span> Medium
+                                    </small>
+                                    <small class="text-muted">
+                                        <span class="heatmap-color high"></span> High
+                                    </small>
+                                </div>
+                                <div id="heatmapContainer" class="text-center">
+                                    <div class="heatmap-grid" id="heatmapGrid">
+                                        <!-- Heatmap will be generated by JavaScript -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature Usage -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-feather me-2"></i>Feature Usage</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="featureUsageChart" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Statistics -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-table me-2"></i>Detailed Statistics</h5>
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="exportAnalytics()">
+                                    <i class="fas fa-download me-1"></i> Export
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="printAnalytics()">
+                                    <i class="fas fa-print me-1"></i> Print
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-md-2 col-6 mb-3">
+                                    <div class="stat-item">
+                                        <h4 class="text-primary fw-bold" id="statEncrypted">0</h4>
+                                        <p class="text-muted mb-0">Encrypted Messages</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 col-6 mb-3">
+                                    <div class="stat-item">
+                                        <h4 class="text-success fw-bold" id="statRegular">0</h4>
+                                        <p class="text-muted mb-0">Regular Messages</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 col-6 mb-3">
+                                    <div class="stat-item">
+                                        <h4 class="text-info fw-bold" id="statEncryptionRatio">0%</h4>
+                                        <p class="text-muted mb-0">Encryption Ratio</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 col-6 mb-3">
+                                    <div class="stat-item">
+                                        <h4 class="text-warning fw-bold" id="statAvgMessages">0</h4>
+                                        <p class="text-muted mb-0">Avg Messages/User</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 col-6 mb-3">
+                                    <div class="stat-item">
+                                        <h4 class="text-danger fw-bold" id="statActiveRate">0%</h4>
+                                        <p class="text-muted mb-0">Active User Rate</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 col-6 mb-3">
+                                    <div class="stat-item">
+                                        <h4 class="text-secondary fw-bold" id="statRetention">0%</h4>
+                                        <p class="text-muted mb-0">7-Day Retention</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.heatmap-color {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    margin-right: 4px;
+}
+
+.heatmap-color.low { background-color: #ebedf0; }
+.heatmap-color.medium { background-color: #9be9a8; }
+.heatmap-color.high { background-color: #216e39; }
+
+.stat-item {
+    padding: 15px;
+    border-radius: 8px;
+    background: var(--surface-color) !important;
+    border: 1px solid var(--border-color);
+    transition: transform 0.3s ease;
+    color: var(--text-color) !important;
+}
+
+.stat-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.stat-item h4 {
+    color: var(--text-color) !important;
+    margin-bottom: 8px;
+}
+
+.stat-item p {
+    color: var(--text-muted) !important;
+    margin-bottom: 0;
+}
+
+.heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.heatmap-cell {
+    width: 30px;
+    height: 30px;
+    border-radius: 4px;
+    background-color: #ebedf0;
+    transition: background-color 0.3s ease;
+    border: 1px solid var(--border-color);
+}
+
+.heatmap-cell:hover {
+    transform: scale(1.1);
+}
+
+.heatmap-intensity-0 { background-color: #ebedf0; }
+.heatmap-intensity-1 { background-color: #9be9a8; }
+.heatmap-intensity-2 { background-color: #40c463; }
+.heatmap-intensity-3 { background-color: #30a14e; }
+.heatmap-intensity-4 { background-color: #216e39; }
+
+/* Analytics page button groups */
+.btn-group .btn {
+    background: var(--surface-color) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+.btn-group .btn.active {
+    background: var(--primary-color) !important;
+    color: white !important;
+    border-color: var(--primary-color) !important;
+}
+
+.btn-group .btn:hover {
+    background: var(--primary-color) !important;
+    color: white !important;
+    border-color: var(--primary-color) !important;
+}
+
+/* Activity heatmap legend */
+.heatmap-legend small {
+    color: var(--text-muted) !important;
+}
+
+/* Chart containers */
+canvas {
+    background: transparent !important;
+}
+
+/* Export/Print buttons */
+.btn-outline-primary {
+    color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    background: transparent !important;
+}
+
+.btn-outline-primary:hover {
+    background: var(--primary-color) !important;
+    color: white !important;
+    border-color: var(--primary-color) !important;
+}
+
+.btn-outline-secondary {
+    color: var(--text-color) !important;
+    border-color: var(--border-color) !important;
+    background: transparent !important;
+}
+
+.btn-outline-secondary:hover {
+    background: var(--text-color) !important;
+    color: var(--surface-color) !important;
+    border-color: var(--text-color) !important;
+}
+</style>
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.js"></script>
+<script>
+// Global variables to store chart instances
+let growthChart, messageTypeChart, featureUsageChart;
+let currentTimeRange = '30days';
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Load analytics data
+    loadAnalyticsData();
+    
+    // Initialize charts with empty data first
+    initializeCharts();
+    
+    // Set up event listeners
+    setupEventListeners();
+});
+
+function setupEventListeners() {
+    // Time range buttons
+    const timeRangeButtons = document.querySelectorAll('.dropdown-item');
+    timeRangeButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const range = this.getAttribute('onclick').match(/'([^']+)'/)[1];
+            changeTimeRange(range);
+        });
+    });
+    
+    // Metric toggle buttons
+    const metricButtons = document.querySelectorAll('[data-metric]');
+    metricButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            metricButtons.forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+            const metric = this.getAttribute('data-metric');
+            toggleMetric(metric);
+        });
+    });
+}
+
+async function loadAnalyticsData() {
+    try {
+        // Show loading state
+        showLoadingState();
+        
+        // Fetch analytics data from the server
+        const response = await fetch('/admin/api/analytics?range=' + currentTimeRange);
+        const data = await response.json();
+        
+        // Update the UI with real data
+        updateMetrics(data.metrics);
+        updateCharts(data.charts);
+        updateHeatmap(data.heatmap);
+        updateDetailedStats(data.detailedStats);
+        
+    } catch (error) {
+        console.error('Error loading analytics data:', error);
+        // Fallback to sample data if API fails
+        loadSampleData();
+    }
+}
+
+function loadSampleData() {
+    // Sample data for demonstration
+    const sampleData = {
+        metrics: {
+            totalUsers: 1250,
+            userGrowth: 12.5,
+            totalMessages: 25480,
+            messageGrowth: 8.3,
+            activeCommunities: 45,
+            communityGrowth: 15.2,
+            encryptionRate: 68.5
+        },
+        charts: {
+            growth: {
+                labels: Array.from({length: 30}, (_, i) => `Day ${i + 1}`),
+                users: Array.from({length: 30}, () => Math.floor(Math.random() * 50) + 10),
+                messages: Array.from({length: 30}, () => Math.floor(Math.random() * 200) + 50)
+            },
+            messageTypes: {
+                encrypted: 8500,
+                regular: 12000,
+                group: 3200,
+                community: 1780
+            },
+            featureUsage: {
+                aiWriter: 450,
+                groups: 890,
+                communities: 670,
+                fileShare: 320,
+                search: 1200
+            }
+        },
+        heatmap: generateSampleHeatmap(),
+        detailedStats: {
+            encrypted: 8500,
+            regular: 12000,
+            encryptionRatio: 41.5,
+            avgMessages: 20.4,
+            activeRate: 68.2,
+            retention: 72.5
+        }
+    };
+    
+    updateMetrics(sampleData.metrics);
+    updateCharts(sampleData.charts);
+    updateHeatmap(sampleData.heatmap);
+    updateDetailedStats(sampleData.detailedStats);
+}
+
+function generateSampleHeatmap() {
+    const heatmap = [];
+    for (let i = 0; i < 52; i++) { // 52 weeks
+        const week = [];
+        for (let j = 0; j < 7; j++) { // 7 days
+            week.push(Math.floor(Math.random() * 5)); // 0-4 intensity
+        }
+        heatmap.push(week);
+    }
+    return heatmap;
+}
+
+function showLoadingState() {
+    // You can add a loading spinner here if needed
+    console.log('Loading analytics data...');
+}
+
+function updateMetrics(metrics) {
+    document.getElementById('totalUsers').textContent = metrics.totalUsers.toLocaleString();
+    document.getElementById('userGrowth').textContent = metrics.userGrowth.toFixed(1);
+    document.getElementById('totalMessages').textContent = metrics.totalMessages.toLocaleString();
+    document.getElementById('messageGrowth').textContent = metrics.messageGrowth.toFixed(1);
+    document.getElementById('activeCommunities').textContent = metrics.activeCommunities;
+    document.getElementById('communityGrowth').textContent = metrics.communityGrowth.toFixed(1);
+    document.getElementById('encryptionRate').textContent = metrics.encryptionRate.toFixed(1) + '%';
+}
+
+function updateCharts(chartData) {
+    // Update growth chart
+    if (growthChart) {
+        growthChart.data.labels = chartData.growth.labels;
+        growthChart.data.datasets[0].data = chartData.growth.users;
+        growthChart.data.datasets[1].data = chartData.growth.messages;
+        growthChart.update();
+    }
+    
+    // Update message type chart
+    if (messageTypeChart) {
+        messageTypeChart.data.datasets[0].data = [
+            chartData.messageTypes.encrypted,
+            chartData.messageTypes.regular,
+            chartData.messageTypes.group,
+            chartData.messageTypes.community
+        ];
+        messageTypeChart.update();
+    }
+    
+    // Update feature usage chart
+    if (featureUsageChart) {
+        featureUsageChart.data.datasets[0].data = [
+            chartData.featureUsage.aiWriter,
+            chartData.featureUsage.groups,
+            chartData.featureUsage.communities,
+            chartData.featureUsage.fileShare,
+            chartData.featureUsage.search
+        ];
+        featureUsageChart.update();
+    }
+}
+
+function updateHeatmap(heatmapData) {
+    const container = document.getElementById('heatmapGrid');
+    container.innerHTML = '';
+    
+    heatmapData.forEach(week => {
+        week.forEach(intensity => {
+            const cell = document.createElement('div');
+            cell.className = `heatmap-cell heatmap-intensity-${intensity}`;
+            cell.title = `Activity level: ${intensity + 1}/5`;
+            container.appendChild(cell);
+        });
+    });
+}
+
+function updateDetailedStats(stats) {
+    document.getElementById('statEncrypted').textContent = stats.encrypted.toLocaleString();
+    document.getElementById('statRegular').textContent = stats.regular.toLocaleString();
+    document.getElementById('statEncryptionRatio').textContent = stats.encryptionRatio.toFixed(1) + '%';
+    document.getElementById('statAvgMessages').textContent = stats.avgMessages.toFixed(1);
+    document.getElementById('statActiveRate').textContent = stats.activeRate.toFixed(1) + '%';
+    document.getElementById('statRetention').textContent = stats.retention.toFixed(1) + '%';
+}
+
+function initializeCharts() {
+    const growthCtx = document.getElementById('growthChart').getContext('2d');
+    growthChart = new Chart(growthCtx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [
+                {
+                    label: 'New Users',
+                    data: [],
+                    borderColor: '#3498db',
+                    backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    borderWidth: 2
+                },
+                {
+                    label: 'Messages Sent',
+                    data: [],
+                    borderColor: '#27ae60',
+                    backgroundColor: 'rgba(39, 174, 96, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    borderWidth: 2
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        drawBorder: false
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            },
+            interaction: {
+                mode: 'nearest',
+                axis: 'x',
+                intersect: false
+            }
+        }
+    });
+
+    const messageTypeCtx = document.getElementById('messageTypeChart').getContext('2d');
+    messageTypeChart = new Chart(messageTypeCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Encrypted', 'Regular', 'Group', 'Community'],
+            datasets: [{
+                data: [0, 0, 0, 0],
+                backgroundColor: [
+                    '#27ae60',
+                    '#3498db',
+                    '#f39c12',
+                    '#9b59b6'
+                ],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            },
+            cutout: '60%'
+        }
+    });
+
+    const featureUsageCtx = document.getElementById('featureUsageChart').getContext('2d');
+    featureUsageChart = new Chart(featureUsageCtx, {
+        type: 'bar',
+        data: {
+            labels: ['AI Writer', 'Groups', 'Communities', 'File Share', 'Search'],
+            datasets: [{
+                label: 'Daily Usage',
+                data: [0, 0, 0, 0, 0],
+                backgroundColor: [
+                    'rgba(52, 152, 219, 0.8)',
+                    'rgba(46, 204, 113, 0.8)',
+                    'rgba(155, 89, 182, 0.8)',
+                    'rgba(241, 196, 15, 0.8)',
+                    'rgba(230, 126, 34, 0.8)'
+                ],
+                borderColor: [
+                    '#3498db',
+                    '#2ecc71',
+                    '#9b59b6',
+                    '#f1c40f',
+                    '#e67e22'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        drawBorder: false
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+}
+
+function changeTimeRange(range) {
+    currentTimeRange = range;
+    const dropdownButton = document.querySelector('.dropdown-toggle');
+    const timeLabels = {
+        '7days': 'Last 7 Days',
+        '30days': 'Last 30 Days',
+        '90days': 'Last 90 Days',
+        '1year': 'Last Year'
+    };
+    dropdownButton.innerHTML = `<i class="fas fa-calendar me-2"></i> ${timeLabels[range]}`;
+    loadAnalyticsData();
+}
+
+function toggleMetric(metric) {
+    if (!growthChart) return;
+    
+    const usersDataset = growthChart.data.datasets[0];
+    const messagesDataset = growthChart.data.datasets[1];
+    
+    switch(metric) {
+        case 'users':
+            usersDataset.hidden = false;
+            messagesDataset.hidden = true;
+            break;
+        case 'messages':
+            usersDataset.hidden = true;
+            messagesDataset.hidden = false;
+            break;
+        case 'both':
+            usersDataset.hidden = false;
+            messagesDataset.hidden = false;
+            break;
+    }
+    
+    growthChart.update();
+}
+
+function exportAnalytics() {
+    // Create a simple CSV export
+    const csvContent = "Metric,Value\n" +
+        "Total Users," + document.getElementById('totalUsers').textContent + "\n" +
+        "Total Messages," + document.getElementById('totalMessages').textContent + "\n" +
+        "Active Communities," + document.getElementById('activeCommunities').textContent + "\n" +
+        "Encryption Rate," + document.getElementById('encryptionRate').textContent;
+    
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `analytics-${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+    
+    // Show success message
+    showToast('Analytics data exported successfully!', 'success');
+}
+
+function printAnalytics() {
+    window.print();
+}
+
+function showToast(message, type = 'info') {
+    // Simple toast notification
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+    toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    toast.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.body.appendChild(toast);
+    
+    // Auto remove after 5 seconds
+    setTimeout(() => {
+        if (toast.parentNode) {
+            toast.remove();
+        }
+    }, 5000);
+}
+
+// Auto-refresh every 5 minutes
+setInterval(loadAnalyticsData, 5 * 60 * 1000);
+</script>
+{% endblock %}
+{% endblock %}

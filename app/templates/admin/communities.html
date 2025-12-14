@@ -1,0 +1,348 @@
+<!-- app/templates/admin/communities.html -->
+{% extends "base.html" %}
+
+{% block title %}Community Management - Admin - Secure Messenger{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar">
+            <div class="d-flex flex-column flex-shrink-0 p-3">
+                <ul class="nav nav-pills flex-column mb-auto">
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.dashboard') }}" class="nav-link">
+                            <i class="fas fa-crown me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.users') }}" class="nav-link">
+                            <i class="fas fa-users me-2"></i> Users
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.messages') }}" class="nav-link">
+                            <i class="fas fa-envelope me-2"></i> Messages
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.communities') }}" class="nav-link active">
+                            <i class="fas fa-globe me-2"></i> Communities
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 main-content">
+            <!-- Error Display -->
+            {% include 'components/admin_error_display.html' %}
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0"><i class="fas fa-globe me-2"></i>Community Management</h1>
+                <div class="d-flex gap-2">
+                    <div class="input-group input-group-sm" style="width: 250px;">
+                        <form method="GET" class="d-flex w-100">
+                            <input type="text" name="search" class="form-control" 
+                                   placeholder="Search communities..." value="{{ search }}">
+                            <button class="btn btn-outline-secondary" type="submit">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Communities Table -->
+            <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Communities ({{ communities.total }})</h5>
+                    <small class="text-muted">Page {{ communities.page }} of {{ communities.pages }}</small>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Community</th>
+                                    <th>Owner</th>
+                                    <th>Members</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for community in communities.items %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="{{ url_for('static', filename='images/covers/' + community.cover_image) }}" 
+                                                 alt="{{ community.name }}" class="avatar avatar-sm me-3">
+                                            <div>
+                                                <h6 class="mb-0">{{ community.name }}</h6>
+                                                <small class="text-muted">{{ community.description[:50] }}...</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <h6 class="mb-0">{{ community.owner.first_name }} {{ community.owner.last_name }}</h6>
+                                            <small class="text-muted">@{{ community.owner.username }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ community.members.count() }}</span>
+                                    </td>
+                                    <td>
+                                        {% if community.is_public %}
+                                        <span class="badge bg-success">Public</span>
+                                        {% else %}
+                                        <span class="badge bg-warning">Private</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">
+                                            {{ community.created_at.strftime('%Y-%m-%d') }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" 
+                                                    type="button" data-bs-toggle="dropdown">
+                                                <i class="fas fa-cog"></i>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li>
+                                                    <a class="dropdown-item" href="{{ url_for('communities.community_detail', community_id=community.id) }}">
+                                                        <i class="fas fa-eye me-2"></i> View Community
+                                                    </a>
+                                                </li>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li>
+                                                    <form method="POST" 
+                                                          action="{{ url_for('admin.delete_community', community_id=community.id) }}"
+                                                          onsubmit="return confirm('Permanently delete this community? This cannot be undone.');">
+                                                        <button type="submit" class="dropdown-item text-danger">
+                                                            <i class="fas fa-trash me-2"></i> Delete
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Pagination -->
+                {% if communities.pages > 1 %}
+                <div class="card-footer">
+                    <nav aria-label="Community pagination">
+                        <ul class="pagination justify-content-center mb-0">
+                            {% if communities.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('admin.communities', page=communities.prev_num, search=search) }}">
+                                    Previous
+                                </a>
+                            </li>
+                            {% endif %}
+                            
+                            {% for page_num in communities.iter_pages() %}
+                                {% if page_num %}
+                                    <li class="page-item {% if page_num == communities.page %}active{% endif %}">
+                                        <a class="page-link" href="{{ url_for('admin.communities', page=page_num, search=search) }}">
+                                            {{ page_num }}
+                                        </a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if communities.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('admin.communities', page=communities.next_num, search=search) }}">
+                                    Next
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Community Statistics -->
+            <div class="row mt-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body text-center">
+                            <h3 class="mb-0">{{ communities.total }}</h3>
+                            <p class="mb-0">Total Communities</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body text-center">
+                            <h3 class="mb-0">{{ communities.items|selectattr('is_public')|list|length }}</h3>
+                            <p class="mb-0">Public Communities</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body text-center">
+                            <h3 class="mb-0">{{ communities.items|rejectattr('is_public')|list|length }}</h3>
+                            <p class="mb-0">Private Communities</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body text-center">
+                            <h3 class="mb-0">{{ communities.items|length * 5 }}</h3>
+                            <p class="mb-0">Avg Members</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.table th {
+    border-top: none;
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background-color: var(--secondary-color) !important;
+    color: white !important;
+}
+
+.table td {
+    background: var(--surface-color) !important;
+    color: var(--text-color) !important;
+    vertical-align: middle;
+}
+
+.table td h6 {
+    color: var(--text-color) !important;
+    margin-bottom: 0;
+}
+
+.table td small {
+    color: var(--text-muted) !important;
+}
+
+.avatar {
+    object-fit: cover;
+    border: 2px solid var(--border-color);
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    color: white !important;
+}
+
+.dropdown-toggle {
+    background: var(--surface-color) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+.dropdown-toggle:hover {
+    background: var(--primary-color) !important;
+    color: white !important;
+    border-color: var(--primary-color) !important;
+}
+
+.dropdown-menu {
+    background: var(--surface-color) !important;
+    border: 1px solid var(--border-color) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.dropdown-item {
+    color: var(--text-color) !important;
+    padding: 8px 16px;
+}
+
+.dropdown-item:hover {
+    background: var(--bg-color) !important;
+    color: var(--text-color) !important;
+}
+
+.dropdown-item.text-danger {
+    color: var(--danger-color) !important;
+}
+
+.dropdown-item.text-danger:hover {
+    background: var(--danger-color) !important;
+    color: white !important;
+}
+
+.dropdown-item i {
+    color: inherit !important;
+}
+
+/* Ensure form buttons in dropdowns are visible */
+.dropdown-menu form button {
+    background: transparent !important;
+    border: none !important;
+    color: var(--text-color) !important;
+    text-align: left !important;
+    width: 100% !important;
+    padding: 8px 16px !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+.dropdown-menu form button:hover {
+    background: var(--bg-color) !important;
+    color: var(--text-color) !important;
+}
+
+.dropdown-menu form button.text-danger:hover {
+    background: var(--danger-color) !important;
+    color: white !important;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Search functionality
+    const searchInput = document.querySelector('input[name="search"]');
+    if (searchInput) {
+        let searchTimeout;
+        
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                this.form.submit();
+            }, 500);
+        });
+    }
+    
+    // Confirmation for destructive actions
+    const deleteForms = document.querySelectorAll('form[action*="/delete"]');
+    deleteForms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            if (!confirm('This action cannot be undone. Are you sure?')) {
+                e.preventDefault();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

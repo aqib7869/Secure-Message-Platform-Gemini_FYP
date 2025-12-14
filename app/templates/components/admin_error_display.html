@@ -1,0 +1,298 @@
+<!-- Admin Error Display Component -->
+<div id="adminErrorContainer" class="admin-error-container">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="admin-flash-messages mb-4">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show admin-alert" role="alert">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'error' %}exclamation-circle{% elif category == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+                            <div class="flex-grow-1">
+                                <strong>{{ category.title() }}:</strong> {{ message }}
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- JavaScript Error Display -->
+    <div id="jsErrorDisplay" class="d-none">
+        <div class="alert alert-danger alert-dismissible fade show admin-alert" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                <div class="flex-grow-1">
+                    <strong>JavaScript Error:</strong>
+                    <div id="jsErrorMessage"></div>
+                    <small class="text-muted" id="jsErrorDetails"></small>
+                </div>
+                <button type="button" class="btn-close" onclick="hideJsError()" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Network Error Display -->
+    <div id="networkErrorDisplay" class="d-none">
+        <div class="alert alert-warning alert-dismissible fade show admin-alert" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-wifi me-2"></i>
+                <div class="flex-grow-1">
+                    <strong>Network Error:</strong>
+                    <div id="networkErrorMessage">Connection issue detected. Please check your internet connection.</div>
+                </div>
+                <button type="button" class="btn-close" onclick="hideNetworkError()" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Validation Error Display -->
+    <div id="validationErrorDisplay" class="d-none">
+        <div class="alert alert-info alert-dismissible fade show admin-alert" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-info-circle me-2"></i>
+                <div class="flex-grow-1">
+                    <strong>Validation Error:</strong>
+                    <div id="validationErrorMessage"></div>
+                </div>
+                <button type="button" class="btn-close" onclick="hideValidationError()" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.admin-error-container {
+    position: relative;
+    z-index: 1050;
+}
+
+.admin-alert {
+    border-left: 4px solid;
+    border-radius: 0.375rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 1rem;
+}
+
+.admin-alert.alert-success {
+    border-left-color: #198754;
+    background-color: #d1e7dd;
+}
+
+.admin-alert.alert-danger {
+    border-left-color: #dc3545;
+    background-color: #f8d7da;
+}
+
+.admin-alert.alert-warning {
+    border-left-color: #ffc107;
+    background-color: #fff3cd;
+}
+
+.admin-alert.alert-info {
+    border-left-color: #0dcaf0;
+    background-color: #d1ecf1;
+}
+
+.admin-alert .btn-close {
+    filter: none;
+    opacity: 0.7;
+}
+
+.admin-alert .btn-close:hover {
+    opacity: 1;
+}
+
+.admin-flash-messages {
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.error-details {
+    font-family: 'Courier New', monospace;
+    font-size: 0.875rem;
+    background-color: rgba(0,0,0,0.05);
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+    margin-top: 0.5rem;
+    white-space: pre-wrap;
+}
+</style>
+
+<script>
+// Admin Error Display Functions
+function showJsError(message, details = '') {
+    document.getElementById('jsErrorMessage').textContent = message;
+    document.getElementById('jsErrorDetails').textContent = details;
+    document.getElementById('jsErrorDisplay').classList.remove('d-none');
+    
+    // Auto-hide after 10 seconds
+    setTimeout(() => {
+        hideJsError();
+    }, 10000);
+}
+
+function hideJsError() {
+    document.getElementById('jsErrorDisplay').classList.add('d-none');
+}
+
+function showNetworkError(message = 'Connection issue detected. Please check your internet connection.') {
+    document.getElementById('networkErrorMessage').textContent = message;
+    document.getElementById('networkErrorDisplay').classList.remove('d-none');
+    
+    // Auto-hide after 8 seconds
+    setTimeout(() => {
+        hideNetworkError();
+    }, 8000);
+}
+
+function hideNetworkError() {
+    document.getElementById('networkErrorDisplay').classList.add('d-none');
+}
+
+function showValidationError(message) {
+    document.getElementById('validationErrorMessage').textContent = message;
+    document.getElementById('validationErrorDisplay').classList.remove('d-none');
+    
+    // Auto-hide after 6 seconds
+    setTimeout(() => {
+        hideValidationError();
+    }, 6000);
+}
+
+function hideValidationError() {
+    document.getElementById('validationErrorDisplay').classList.add('d-none');
+}
+
+// Global error handlers
+window.addEventListener('error', function(event) {
+    const message = event.message || 'An unexpected error occurred';
+    const details = `File: ${event.filename || 'Unknown'}, Line: ${event.lineno || 'Unknown'}`;
+    showJsError(message, details);
+});
+
+window.addEventListener('unhandledrejection', function(event) {
+    const message = event.reason?.message || 'Promise rejection occurred';
+    showJsError(message, 'Check console for more details');
+});
+
+// Network error detection
+function checkNetworkStatus() {
+    if (!navigator.onLine) {
+        showNetworkError('You are currently offline. Some features may not work properly.');
+    }
+}
+
+window.addEventListener('offline', () => {
+    showNetworkError('Connection lost. You are now offline.');
+});
+
+window.addEventListener('online', () => {
+    hideNetworkError();
+    // Show success message when back online
+    const successAlert = document.createElement('div');
+    successAlert.className = 'alert alert-success alert-dismissible fade show admin-alert';
+    successAlert.innerHTML = `
+        <div class="d-flex align-items-center">
+            <i class="fas fa-check-circle me-2"></i>
+            <div class="flex-grow-1">
+                <strong>Connection Restored:</strong> You are back online.
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    `;
+    document.getElementById('adminErrorContainer').appendChild(successAlert);
+    
+    // Auto-remove after 3 seconds
+    setTimeout(() => {
+        if (successAlert.parentNode) {
+            successAlert.remove();
+        }
+    }, 3000);
+});
+
+// Form validation error handler
+function handleFormValidation(form) {
+    const inputs = form.querySelectorAll('input[required], select[required], textarea[required]');
+    let hasErrors = false;
+    let errorMessages = [];
+    
+    inputs.forEach(input => {
+        if (!input.value.trim()) {
+            hasErrors = true;
+            const label = form.querySelector(`label[for="${input.id}"]`)?.textContent || input.name || 'Field';
+            errorMessages.push(`${label} is required`);
+            input.classList.add('is-invalid');
+        } else {
+            input.classList.remove('is-invalid');
+        }
+    });
+    
+    if (hasErrors) {
+        showValidationError(errorMessages.join(', '));
+        return false;
+    }
+    
+    return true;
+}
+
+// AJAX error handler
+function handleAjaxError(xhr, status, error) {
+    let message = 'An error occurred while processing your request';
+    
+    if (xhr.status === 0) {
+        showNetworkError('Network error: Unable to connect to server');
+    } else if (xhr.status === 404) {
+        showJsError('Resource not found (404)');
+    } else if (xhr.status === 500) {
+        showJsError('Server error (500): Please try again later');
+    } else if (xhr.status === 403) {
+        showJsError('Access denied (403): You do not have permission');
+    } else {
+        showJsError(`Error ${xhr.status}: ${error || 'Unknown error'}`);
+    }
+}
+
+// Initialize error display
+document.addEventListener('DOMContentLoaded', function() {
+    // Check initial network status
+    checkNetworkStatus();
+    
+    // Add form validation to all admin forms
+    const forms = document.querySelectorAll('form');
+    forms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            if (!handleFormValidation(this)) {
+                e.preventDefault();
+            }
+        });
+    });
+    
+    // Auto-hide flash messages after 5 seconds
+    const flashMessages = document.querySelectorAll('.admin-flash-messages .alert');
+    flashMessages.forEach(alert => {
+        setTimeout(() => {
+            if (alert.parentNode) {
+                alert.classList.remove('show');
+                setTimeout(() => {
+                    if (alert.parentNode) {
+                        alert.remove();
+                    }
+                }, 150);
+            }
+        }, 5000);
+    });
+});
+</script>

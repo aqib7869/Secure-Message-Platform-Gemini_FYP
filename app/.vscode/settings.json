@@ -1,0 +1,10 @@
+{
+    "python.defaultInterpreterPath": ".\\venv\\Scripts\\python.exe",
+    "python.analysis.extraPaths": [
+        ".\\venv\\Lib\\site-packages",
+        ".\\venv\\Lib\\site-packages\\google",
+        ".\\venv\\Lib\\site-packages\\google\\generativeai"
+    ],
+    "python.analysis.autoImportCompletions": true,
+    "python.analysis.typeCheckingMode": "basic"
+}

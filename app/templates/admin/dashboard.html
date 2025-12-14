@@ -1,0 +1,393 @@
+<!-- app/templates/admin/dashboard.html -->
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Secure Messenger{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar">
+            <div class="d-flex flex-column flex-shrink-0 p-3">
+                <ul class="nav nav-pills flex-column mb-auto">
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.dashboard') }}" class="nav-link active">
+                            <i class="fas fa-crown me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.users') }}" class="nav-link">
+                            <i class="fas fa-users me-2"></i> Users
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.messages') }}" class="nav-link">
+                            <i class="fas fa-envelope me-2"></i> Messages
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.communities') }}" class="nav-link">
+                            <i class="fas fa-globe me-2"></i> Communities
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 main-content">
+            <!-- Error Display -->
+            {% include 'components/admin_error_display.html' %}
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0"><i class="fas fa-crown me-2"></i>Admin Dashboard</h1>
+                <div class="dropdown">
+                    <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-cog me-2"></i> Quick Actions
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{{ url_for('admin.users') }}">Manage Users</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('admin.communities') }}">Manage Communities</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('admin.messages') }}">View Messages</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ url_for('admin.analytics') }}">View Analytics</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row stats-row mb-4">
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="fw-bold">{{ total_users }}</h4>
+                                    <p class="mb-0">Total Users</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-users fa-2x opacity-50"></i>
+                                </div>
+                            </div>
+                            <small class="opacity-75">
+                                <i class="fas fa-arrow-up me-1"></i>{{ new_users_today }} new today
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="fw-bold">{{ total_messages }}</h4>
+                                    <p class="mb-0">Total Messages</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-envelope fa-2x opacity-50"></i>
+                                </div>
+                            </div>
+                            <small class="opacity-75">
+                                <i class="fas fa-arrow-up me-1"></i>{{ messages_today }} today
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="fw-bold">{{ total_communities }}</h4>
+                                    <p class="mb-0">Communities</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-globe fa-2x opacity-50"></i>
+                                </div>
+                            </div>
+                            <small class="opacity-75">
+                                <i class="fas fa-users me-1"></i>{{ total_groups }} groups
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4 class="fw-bold">{{ encrypted_messages }}</h4>
+                                    <p class="mb-0">Encrypted</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-lock fa-2x opacity-50"></i>
+                                </div>
+                            </div>
+                            <small class="opacity-75">
+                                <i class="fas fa-shield-alt me-1"></i>{{ ((encrypted_messages / total_messages * 100) if total_messages > 0 else 0)|round(1) }}% rate
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Recent Users -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-user-plus me-2"></i>Recent Users</h5>
+                            <a href="{{ url_for('admin.users') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="list-group list-group-flush">
+                                {% for user in recent_users %}
+                                <div class="list-group-item d-flex align-items-center">
+                                    {% if user.profile_picture and user.profile_picture != 'default_avatar.png' %}
+                                    <img src="{{ url_for('main.uploaded_file', filename='avatars/' + user.profile_picture) }}" 
+                                         alt="{{ user.username }}" class="avatar avatar-sm me-3">
+                                    {% else %}
+                                    <img src="{{ url_for('static', filename='images/avatars/default_avatar.png') }}" 
+                                         alt="{{ user.username }}" class="avatar avatar-sm me-3">
+                                    {% endif %}
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-0">{{ user.first_name }} {{ user.last_name }}</h6>
+                                        <small class="text-muted">@{{ user.username }}</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <small class="text-muted">{{ user.created_at.strftime('%b %d') }}</small>
+                                        <div>
+                                            {% if user.is_admin %}
+                                            <span class="badge bg-warning">Admin</span>
+                                            {% endif %}
+                                            {% if not user.is_active %}
+                                            <span class="badge bg-danger">Inactive</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Messages -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-envelope me-2"></i>Recent Messages</h5>
+                            <a href="{{ url_for('admin.messages') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="list-group list-group-flush">
+                                {% for message in recent_messages %}
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6 class="mb-0">{{ message.subject or 'No Subject' }}</h6>
+                                        <small class="text-muted">{{ message.created_at.strftime('%b %d, %H:%M') }}</small>
+                                    </div>
+                                    <p class="mb-2 text-muted small">{{ message.body|truncate(100) }}</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small>
+                                            From: 
+                                            <strong>{{ message.sender.first_name }} {{ message.sender.last_name }}</strong>
+                                            To: 
+                                            <strong>{{ message.receiver.first_name }} {{ message.receiver.last_name }}</strong>
+                                        </small>
+                                        {% if message.is_encrypted %}
+                                        <span class="badge bg-success"><i class="fas fa-lock"></i></span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Health -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-heartbeat me-2"></i>System Health</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-md-3 mb-3">
+                                    <div class="health-item">
+                                        <div class="health-icon bg-success text-white rounded-circle mx-auto mb-2">
+                                            <i class="fas fa-database"></i>
+                                        </div>
+                                        <h6 class="text-center">Database</h6>
+                                        <div class="text-center">
+                                            <span class="badge bg-success">Healthy</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="health-item">
+                                        <div class="health-icon bg-success text-white rounded-circle mx-auto mb-2">
+                                            <i class="fas fa-server"></i>
+                                        </div>
+                                        <h6 class="text-center">Server</h6>
+                                        <div class="text-center">
+                                            <span class="badge bg-success">Stable</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="health-item">
+                                        <div class="health-icon bg-warning text-white rounded-circle mx-auto mb-2">
+                                            <i class="fas fa-robot"></i>
+                                        </div>
+                                        <h6 class="text-center">AI Service</h6>
+                                        <div class="text-center">
+                                            <span class="badge bg-warning">Limited</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="health-item">
+                                        <div class="health-icon bg-success text-white rounded-circle mx-auto mb-2">
+                                            <i class="fas fa-shield-alt"></i>
+                                        </div>
+                                        <h6 class="text-center">Security</h6>
+                                        <div class="text-center">
+                                            <span class="badge bg-success">Protected</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-3 col-6">
+                                    <a href="{{ url_for('admin.users') }}" class="btn btn-outline-primary w-100 h-100 py-3">
+                                        <i class="fas fa-users fa-2x mb-2"></i>
+                                        <br>
+                                        Manage Users
+                                    </a>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <a href="{{ url_for('admin.communities') }}" class="btn btn-outline-success w-100 h-100 py-3">
+                                        <i class="fas fa-globe fa-2x mb-2"></i>
+                                        <br>
+                                        Manage Communities
+                                    </a>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <a href="{{ url_for('admin.messages') }}" class="btn btn-outline-info w-100 h-100 py-3">
+                                        <i class="fas fa-envelope fa-2x mb-2"></i>
+                                        <br>
+                                        View Messages
+                                    </a>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <a href="{{ url_for('admin.analytics') }}" class="btn btn-outline-warning w-100 h-100 py-3">
+                                        <i class="fas fa-chart-line fa-2x mb-2"></i>
+                                        <br>
+                                        Analytics
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.health-icon {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white !important;
+}
+
+.health-item {
+    transition: transform 0.3s ease;
+    background: var(--surface-color) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--border-color);
+}
+
+.health-item:hover {
+    transform: translateY(-2px);
+}
+
+.health-item h6 {
+    color: var(--text-color) !important;
+}
+
+.stats-row .card {
+    transition: transform 0.3s ease;
+}
+
+.stats-row .card:hover {
+    transform: translateY(-5px);
+}
+
+.stats-row .card h4,
+.stats-row .card p {
+    color: white !important;
+}
+
+.quick-actions .btn {
+    transition: all 0.3s ease;
+    background: var(--surface-color) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+.quick-actions .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    background: var(--primary-color) !important;
+    color: white !important;
+    border-color: var(--primary-color) !important;
+}
+
+.quick-actions .btn i {
+    color: inherit !important;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-refresh stats every 30 seconds
+    setInterval(() => {
+        // In a real application, you would fetch updated stats via AJAX
+        console.log('Refreshing dashboard stats...');
+    }, 30000);
+    
+    // Initialize any charts or additional functionality
+    initializeDashboard();
+});
+
+function initializeDashboard() {
+    // Placeholder for dashboard-specific initialization
+    // This could include charts, real-time updates, etc.
+}
+</script>
+{% endblock %}

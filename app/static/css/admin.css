@@ -1,0 +1,846 @@
+/* Admin Panel Styling - Fixes for visibility and consistency */
+
+/* Admin Sidebar Styling */
+.sidebar {
+    background: var(--surface-color) !important;
+    border-right: 2px solid var(--border-color);
+    box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+}
+
+.sidebar .nav-link {
+    color: var(--text-color) !important;
+    background: transparent;
+    border-radius: 8px;
+    margin: 4px 8px;
+    padding: 12px 16px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border: 1px solid transparent;
+}
+
+.sidebar .nav-link:hover {
+    background: var(--primary-color) !important;
+    color: white !important;
+    transform: translateX(4px);
+    border-color: var(--primary-color);
+}
+
+.sidebar .nav-link.active {
+    background: var(--primary-color) !important;
+    color: white !important;
+    border-color: var(--primary-color);
+    box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);
+}
+
+.sidebar .nav-link i {
+    width: 20px;
+    text-align: center;
+}
+
+/* Main Content Area */
+.main-content {
+    background: var(--bg-color) !important;
+    color: var(--text-color) !important;
+    min-height: calc(100vh - 56px);
+}
+
+.main-content h1, 
+.main-content h2, 
+.main-content h3, 
+.main-content h4, 
+.main-content h5, 
+.main-content h6 {
+    color: var(--text-color) !important;
+}
+
+.main-content p,
+.main-content span,
+.main-content div {
+    color: var(--text-color) !important;
+}
+
+/* Admin Cards */
+.card {
+    background: var(--surface-color) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-color) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.card-header {
+    background: var(--surface-color) !important;
+    border-bottom: 2px solid var(--border-color) !important;
+    color: var(--text-color) !important;
+    font-weight: 600;
+}
+
+.card-body {
+    background: var(--surface-color) !important;
+    color: var(--text-color) !important;
+}
+
+.card-footer {
+    background: var(--surface-color) !important;
+    border-top: 1px solid var(--border-color) !important;
+    color: var(--text-color) !important;
+}
+
+/* Stats Cards */
+.stats-row .card {
+    border: none !important;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stats-row .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.stats-row .card-body {
+    padding: 1.5rem;
+}
+
+.stats-row .card h4 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+/* Table Styling */
+.table {
+    background: var(--surface-color) !important;
+    color: var(--text-color) !important;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.table thead th {
+    background: var(--secondary-color) !important;
+    color: white !important;
+    border: none !important;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 1rem;
+}
+
+.table tbody td {
+    background: var(--surface-color) !important;
+    color: var(--text-color) !important;
+    border-color: var(--border-color) !important;
+    padding: 1rem;
+    vertical-align: middle;
+}
+
+.table tbody tr:hover {
+    background: var(--bg-color) !important;
+}
+
+.table tbody tr:hover td {
+    background: var(--bg-color) !important;
+}
+
+/* Button Styling */
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    padding: 8px 16px;
+    transition: all 0.3s ease;
+    border: 1px solid transparent;
+}
+
+.btn-outline-secondary {
+    color: var(--text-color) !important;
+    border-color: var(--border-color) !important;
+    background: var(--surface-color) !important;
+}
+
+.btn-outline-secondary:hover {
+    background: var(--text-color) !important;
+    color: var(--surface-color) !important;
+    border-color: var(--text-color) !important;
+}
+
+.btn-outline-primary {
+    color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    background: transparent !important;
+}
+
+.btn-outline-primary:hover {
+    background: var(--primary-color) !important;
+    color: white !important;
+    border-color: var(--primary-color) !important;
+}
+
+.btn-outline-danger {
+    color: var(--danger-color) !important;
+    border-color: var(--danger-color) !important;
+    background: transparent !important;
+}
+
+.btn-outline-danger:hover {
+    background: var(--danger-color) !important;
+    color: white !important;
+    border-color: var(--danger-color) !important;
+}
+
+/* Dropdown Styling */
+.dropdown-menu {
+    background: var(--surface-color) !important;
+    border: 1px solid var(--border-color) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    border-radius: 8px;
+}
+
+.dropdown-item {
+    color: var(--text-color) !important;
+    padding: 8px 16px;
+    transition: all 0.3s ease;
+}
+
+.dropdown-item:hover {
+    background: var(--bg-color) !important;
+    color: var(--text-color) !important;
+}
+
+.dropdown-item.text-danger {
+    color: var(--danger-color) !important;
+}
+
+.dropdown-item.text-danger:hover {
+    background: var(--danger-color) !important;
+    color: white !important;
+}
+
+.dropdown-divider {
+    border-color: var(--border-color) !important;
+}
+
+/* Form Controls */
+.form-control {
+    background: var(--surface-color) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-color) !important;
+    border-radius: 8px;
+}
+
+.form-control:focus {
+    background: var(--surface-color) !important;
+    border-color: var(--primary-color) !important;
+    color: var(--text-color) !important;
+    box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+}
+
+.form-control::placeholder {
+    color: var(--text-muted) !important;
+}
+
+/* Input Group */
+.input-group .form-control {
+    border-right: none;
+}
+
+.input-group .btn {
+    border-left: none;
+    border-color: var(--border-color) !important;
+}
+
+/* Badges */
+.badge {
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+}
+
+.badge.bg-success {
+    background-color: var(--success-color) !important;
+    color: white !important;
+}
+
+.badge.bg-danger {
+    background-color: var(--danger-color) !important;
+    color: white !important;
+}
+
+.badge.bg-warning {
+    background-color: var(--warning-color) !important;
+    color: white !important;
+}
+
+.badge.bg-secondary {
+    background-color: var(--text-muted) !important;
+    color: white !important;
+}
+
+.badge.bg-info {
+    background-color: var(--info-color) !important;
+    color: white !important;
+}
+
+.badge.bg-primary {
+    background-color: var(--primary-color) !important;
+    color: white !important;
+}
+
+/* Avatar Styling */
+.avatar {
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--border-color);
+}
+
+.avatar-sm {
+    width: 32px;
+    height: 32px;
+}
+
+.avatar-lg {
+    width: 64px;
+    height: 64px;
+}
+
+/* List Group */
+.list-group-item {
+    background: var(--surface-color) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-color) !important;
+}
+
+.list-group-item:hover {
+    background: var(--bg-color) !important;
+}
+
+/* Pagination */
+.pagination .page-link {
+    background: var(--surface-color) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-color) !important;
+}
+
+.pagination .page-link:hover {
+    background: var(--bg-color) !important;
+    border-color: var(--primary-color) !important;
+    color: var(--primary-color) !important;
+}
+
+.pagination .page-item.active .page-link {
+    background: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    color: white !important;
+}
+
+.pagination .page-item.disabled .page-link {
+    background: var(--surface-color) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-muted) !important;
+}
+
+/* Text Colors */
+.text-muted {
+    color: var(--text-muted) !important;
+}
+
+.text-primary {
+    color: var(--primary-color) !important;
+}
+
+.text-success {
+    color: var(--success-color) !important;
+}
+
+.text-danger {
+    color: var(--danger-color) !important;
+}
+
+.text-warning {
+    color: var(--warning-color) !important;
+}
+
+.text-info {
+    color: var(--info-color) !important;
+}
+
+/* Small text */
+small {
+    color: var(--text-muted) !important;
+}
+
+/* Health Icons */
+.health-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin: 0 auto 1rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.health-item {
+    text-align: center;
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--surface-color);
+    transition: transform 0.3s ease;
+}
+
+.health-item:hover {
+    transform: translateY(-2px);
+}
+
+/* Quick Actions */
+.quick-actions .btn {
+    height: 100%;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.quick-actions .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+.quick-actions .btn i {
+    margin-bottom: 0.5rem;
+}
+
+/* Progress bars */
+.progress {
+    background-color: var(--bg-color) !important;
+    border-radius: 8px;
+    height: 10px;
+}
+
+.progress-bar {
+    border-radius: 8px;
+    transition: width 0.6s ease;
+}
+
+/* Alert styling */
+.alert {
+    border: none;
+    border-radius: 8px;
+    border-left: 4px solid;
+}
+
+.alert-success {
+    background: rgba(39, 174, 96, 0.1) !important;
+    border-left-color: var(--success-color) !important;
+    color: var(--success-color) !important;
+}
+
+.alert-danger {
+    background: rgba(231, 76, 60, 0.1) !important;
+    border-left-color: var(--danger-color) !important;
+    color: var(--danger-color) !important;
+}
+
+.alert-warning {
+    background: rgba(243, 156, 18, 0.1) !important;
+    border-left-color: var(--warning-color) !important;
+    color: var(--warning-color) !important;
+}
+
+.alert-info {
+    background: rgba(23, 162, 184, 0.1) !important;
+    border-left-color: var(--info-color) !important;
+    color: var(--info-color) !important;
+}
+
+/* Dark theme adjustments */
+[data-theme="dark"] .sidebar {
+    background: #2d3748 !important;
+    border-right-color: #4a5568;
+}
+
+[data-theme="dark"] .main-content {
+    background: #1a1d23 !important;
+}
+
+[data-theme="dark"] .card {
+    background: #2d3748 !important;
+    border-color: #4a5568 !important;
+}
+
+[data-theme="dark"] .table thead th {
+    background: #1a202c !important;
+}
+
+[data-theme="dark"] .table tbody td {
+    background: #2d3748 !important;
+    border-color: #4a5568 !important;
+}
+
+[data-theme="dark"] .table tbody tr:hover td {
+    background: #1a1d23 !important;
+}
+
+[data-theme="dark"] .form-control {
+    background: #2d3748 !important;
+    border-color: #4a5568 !important;
+    color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .dropdown-menu {
+    background: #2d3748 !important;
+    border-color: #4a5568 !important;
+}
+
+[data-theme="dark"] .dropdown-item {
+    color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .dropdown-item:hover {
+    background: #1a1d23 !important;
+    color: #e2e8f0 !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .sidebar {
+        position: fixed;
+        top: 56px;
+        left: -100%;
+        width: 280px;
+        height: calc(100vh - 56px);
+        z-index: 1050;
+        transition: left 0.3s ease;
+    }
+    
+    .sidebar.show {
+        left: 0;
+    }
+    
+    .main-content {
+        margin-left: 0;
+    }
+    
+    .stats-row .col-lg-3 {
+        margin-bottom: 1rem;
+    }
+    
+    .table-responsive {
+        border-radius: 8px;
+    }
+}
+
+/* Ensure all text is visible and properly contrasted */
+* {
+    color: inherit;
+}
+
+/* Force visibility and proper contrast for critical elements */
+.dropdown-toggle,
+.btn,
+.nav-link,
+.card-title,
+.card-text,
+.table td,
+.table th,
+.form-control,
+.badge,
+.alert {
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* Ensure buttons are always visible with proper contrast */
+button {
+    opacity: 1 !important;
+    visibility: visible !important;
+    color: var(--text-color) !important;
+}
+
+button.btn-primary {
+    color: white !important;
+    background-color: var(--primary-color) !important;
+}
+
+button.btn-success {
+    color: white !important;
+    background-color: var(--success-color) !important;
+}
+
+button.btn-danger {
+    color: white !important;
+    background-color: var(--danger-color) !important;
+}
+
+button.btn-warning {
+    color: white !important;
+    background-color: var(--warning-color) !important;
+}
+
+button.btn-info {
+    color: white !important;
+    background-color: var(--info-color) !important;
+}
+
+/* Fix dropdown button visibility */
+.dropdown-toggle::after {
+    border-top-color: var(--text-color) !important;
+}
+
+/* Remove any conflicting styles */
+.text-white {
+    color: white !important;
+}
+
+/* Fix for any remaining white-on-white issues */
+.bg-white {
+    background-color: var(--surface-color) !important;
+    color: var(--text-color) !important;
+}
+
+.text-dark {
+    color: var(--text-color) !important;
+}
+
+/* Ensure form elements are visible */
+input, select, textarea {
+    background-color: var(--surface-color) !important;
+    color: var(--text-color) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* Fix search button visibility */
+.input-group .btn {
+    background-color: var(--surface-color) !important;
+    color: var(--text-color) !important;
+    border-color: var(--border-color) !important;
+}
+
+.input-group .btn:hover {
+    background-color: var(--primary-color) !important;
+    color: white !important;
+    border-color: var(--primary-color) !important;
+}
+
+/* Ensure all action buttons in dropdowns are visible */
+.dropdown-menu .btn {
+    background: transparent !important;
+    border: none !important;
+    color: var(--text-color) !important;
+    text-align: left !important;
+    width: 100% !important;
+    padding: 8px 16px !important;
+}
+
+.dropdown-menu .btn:hover {
+    background-color: var(--bg-color) !important;
+    color: var(--text-color) !important;
+}
+
+.dropdown-menu .btn.text-danger:hover {
+    background-color: var(--danger-color) !important;
+    color: white !important;
+}
+
+/* Additional fixes for consistent styling */
+.table-responsive {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+/* Fix for pagination visibility */
+.pagination {
+    margin-bottom: 0;
+}
+
+.pagination .page-link {
+    background: var(--surface-color) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-color) !important;
+    padding: 8px 12px;
+    margin: 0 2px;
+    border-radius: 6px;
+}
+
+.pagination .page-link:hover {
+    background: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    color: white !important;
+    text-decoration: none;
+}
+
+.pagination .page-item.active .page-link {
+    background: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    color: white !important;
+    z-index: 3;
+}
+
+.pagination .page-item.disabled .page-link {
+    background: var(--surface-color) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-muted) !important;
+    cursor: not-allowed;
+}
+
+/* Ensure all stats cards have proper contrast */
+.stats-row .card.bg-primary {
+    background: linear-gradient(135deg, var(--primary-color), #2980b9) !important;
+    color: white !important;
+}
+
+.stats-row .card.bg-success {
+    background: linear-gradient(135deg, var(--success-color), #219653) !important;
+    color: white !important;
+}
+
+.stats-row .card.bg-info {
+    background: linear-gradient(135deg, var(--info-color), #138496) !important;
+    color: white !important;
+}
+
+.stats-row .card.bg-warning {
+    background: linear-gradient(135deg, var(--warning-color), #d68910) !important;
+    color: white !important;
+}
+
+/* Fix for health status indicators */
+.health-icon.bg-success {
+    background-color: var(--success-color) !important;
+    color: white !important;
+}
+
+.health-icon.bg-warning {
+    background-color: var(--warning-color) !important;
+    color: white !important;
+}
+
+.health-icon.bg-danger {
+    background-color: var(--danger-color) !important;
+    color: white !important;
+}
+
+/* Ensure all text in cards is visible */
+.card h1, .card h2, .card h3, .card h4, .card h5, .card h6 {
+    color: var(--text-color) !important;
+}
+
+.card p, .card span, .card div {
+    color: var(--text-color) !important;
+}
+
+.card.bg-primary h1, .card.bg-primary h2, .card.bg-primary h3, 
+.card.bg-primary h4, .card.bg-primary h5, .card.bg-primary h6,
+.card.bg-primary p, .card.bg-primary span, .card.bg-primary div {
+    color: white !important;
+}
+
+.card.bg-success h1, .card.bg-success h2, .card.bg-success h3, 
+.card.bg-success h4, .card.bg-success h5, .card.bg-success h6,
+.card.bg-success p, .card.bg-success span, .card.bg-success div {
+    color: white !important;
+}
+
+.card.bg-info h1, .card.bg-info h2, .card.bg-info h3, 
+.card.bg-info h4, .card.bg-info h5, .card.bg-info h6,
+.card.bg-info p, .card.bg-info span, .card.bg-info div {
+    color: white !important;
+}
+
+.card.bg-warning h1, .card.bg-warning h2, .card.bg-warning h3, 
+.card.bg-warning h4, .card.bg-warning h5, .card.bg-warning h6,
+.card.bg-warning p, .card.bg-warning span, .card.bg-warning div {
+    color: white !important;
+}
+
+/* Fix for small text elements */
+.card small, .card .small {
+    color: inherit !important;
+    opacity: 0.8;
+}
+
+.card.bg-primary small, .card.bg-primary .small,
+.card.bg-success small, .card.bg-success .small,
+.card.bg-info small, .card.bg-info .small,
+.card.bg-warning small, .card.bg-warning .small {
+    color: rgba(255, 255, 255, 0.8) !important;
+}
+
+/* Ensure form buttons are visible */
+form button, form input[type="submit"] {
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* Fix for any remaining invisible elements */
+.invisible-fix {
+    color: var(--text-color) !important;
+    background-color: var(--surface-color) !important;
+}
+
+/* Analytics page specific fixes */
+.stat-item h4 {
+    color: var(--text-color) !important;
+}
+
+.heatmap-cell {
+    border: 1px solid var(--border-color);
+}
+
+/* System health page fixes */
+.resource-usage .progress {
+    background-color: var(--bg-color) !important;
+}
+
+.log-item {
+    color: var(--text-color) !important;
+}
+
+.log-item.text-success {
+    color: var(--success-color) !important;
+}
+
+.log-item.text-info {
+    color: var(--info-color) !important;
+}
+
+.log-item.text-warning {
+    color: var(--warning-color) !important;
+}
+
+/* Ensure all icons are visible */
+i, .fas, .far, .fab {
+    color: inherit !important;
+}
+
+/* Fix for any Bootstrap overrides */
+.text-primary {
+    color: var(--primary-color) !important;
+}
+
+.text-success {
+    color: var(--success-color) !important;
+}
+
+.text-danger {
+    color: var(--danger-color) !important;
+}
+
+.text-warning {
+    color: var(--warning-color) !important;
+}
+
+.text-info {
+    color: var(--info-color) !important;
+}
+
+.text-secondary {
+    color: var(--text-muted) !important;
+}
